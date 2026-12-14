@@ -339,6 +339,14 @@
     color: var(--gold);
     margin-top: 3px;
   }
+  .t-dates{
+    font-family: 'Cinzel', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.4px;
+    color: var(--ink-soft);
+    opacity: 0.85;
+    margin-top: 3px;
+  }
   .t-title{ font-size: 18px; font-weight: bold; line-height: 1.2; }
   .t-title.has-sinopse{ cursor: pointer; }
   .t-title.has-sinopse:hover{ text-decoration: underline; text-decoration-style: dotted; }
@@ -662,14 +670,6 @@
     font-size: 13.5px;
   }
   .search-status{ font-size: 13.5px; font-style: italic; color: var(--ink-soft); min-height: 16px; }
-  #rawgKeyInputRow input{
-    flex: 1;
-    font-family: 'Crimson Text', serif;
-    font-size: 14px;
-    padding: 6px 8px;
-    border: 1px solid var(--parchment-shadow);
-    border-radius: 4px;
-  }
   .search-results{
     max-height: 240px;
     overflow-y: auto;
@@ -866,6 +866,8 @@
   ·
   <button id="btnDisconnect" type="button" class="user-link">Trocar código</button>
   ·
+  <button id="btnApiSettings" type="button" class="user-link" title="Chaves TMDB e RAWG">⚙ Configurações de APIs</button>
+  ·
   <button id="btnDownload" type="button" class="user-link" title="Baixa uma cópia do app em .html pra guardar na área de trabalho">⬇ Baixar app</button>
   <button id="btnInstall" type="button" class="user-link" title="Instala como aplicativo, com ícone" hidden>📥 Instalar</button>
 </div>
@@ -992,22 +994,6 @@
         <input type="text" id="searchQuery" placeholder="Digite o nome da obra...">
         <button type="button" id="btnSearch">Buscar</button>
       </div>
-      <div id="rawgKeyBox" hidden style="background:#fbf6e8;border:1px dashed var(--parchment-shadow);border-radius:4px;padding:8px 10px;margin-top:8px;font-size:12.5px;">
-        <span id="rawgKeyMissing">Pra puxar nota da comunidade dos jogos automaticamente, cole aqui uma chave grátis da RAWG (cadastro rápido, sem cartão): <a href="https://rawg.io/apidocs" target="_blank" rel="noopener">rawg.io/apidocs</a></span>
-        <span id="rawgKeyOk" hidden>Chave RAWG configurada — nota do jogo será buscada automaticamente. <button type="button" id="btnRawgKeyClear" class="btn-cancel" style="padding:2px 8px;font-size:11px;">Trocar chave</button></span>
-        <div id="rawgKeyInputRow" style="display:flex;gap:6px;margin-top:6px;">
-          <input type="text" id="rawgKeyInput" placeholder="cole sua chave RAWG aqui" style="flex:1;">
-          <button type="button" id="btnRawgKeySave" class="btn-cancel" style="white-space:nowrap;">Salvar chave</button>
-        </div>
-      </div>
-      <div id="tmdbKeyBox" hidden style="background:#fbf6e8;border:1px dashed var(--parchment-shadow);border-radius:4px;padding:8px 10px;margin-top:8px;font-size:12.5px;">
-        <span id="tmdbKeyMissing">A busca de filmes e séries funciona sem chave (iTunes/TVMaze), mas é limitada e falha pra algumas franquias (ex: Senhor dos Anéis) e não traz nota de séries — cole uma chave grátis da TMDB pra melhorar as duas: <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a></span>
-        <span id="tmdbKeyOk" hidden>Chave TMDB configurada — busca melhor e nota automática pra filmes e séries. <button type="button" id="btnTmdbKeyClear" class="btn-cancel" style="padding:2px 8px;font-size:11px;">Trocar chave</button></span>
-        <div id="tmdbKeyInputRow" style="display:flex;gap:6px;margin-top:6px;">
-          <input type="text" id="tmdbKeyInput" placeholder="cole sua chave TMDB aqui" style="flex:1;">
-          <button type="button" id="btnTmdbKeySave" class="btn-cancel" style="white-space:nowrap;">Salvar chave</button>
-        </div>
-      </div>
       <p class="search-status" id="searchStatus"></p>
       <div class="search-results" id="searchResults"></div>
     </div>
@@ -1060,6 +1046,18 @@
           <div class="star-input" id="fStars" data-value="0">☆☆☆☆☆</div>
         </div>
       </div>
+
+      <div class="form-row">
+        <div>
+          <label>Comecei em</label>
+          <input type="date" id="fStartedAt">
+        </div>
+        <div>
+          <label>Terminei em</label>
+          <input type="date" id="fFinishedAt">
+        </div>
+      </div>
+      <p class="search-status" style="margin: -4px 0 6px;">Registra sozinho ao mudar o status (da primeira vez que você fez a obra). Pra obras antigas, preencha à mão.</p>
 
       <div class="form-row">
         <div>
@@ -1124,24 +1122,15 @@
         </div>
       </div>
 
-      <div id="fReleaseStatusWrap" class="form-row" hidden>
-        <div>
-          <label>Situação da obra</label>
-          <select id="fReleaseStatus">
-            <option value="">Não informado</option>
-            <option value="ongoing">📡 Em lançamento</option>
-            <option value="finished">Finalizada</option>
-          </select>
-        </div>
-      </div>
+      <input type="hidden" id="fReleaseStatus">
 
       <div class="form-row">
         <div>
-          <label>Vezes que revi</label>
+          <label>Vezes que revisitei</label>
           <input type="number" id="fRewatchCount" min="0" placeholder="0">
         </div>
         <div>
-          <label class="finish-flag" style="margin-top:24px;"><input type="checkbox" id="fRewatching"> 🔁 Revendo agora</label>
+          <label class="finish-flag" style="margin-top:24px;"><input type="checkbox" id="fRewatching"> 🔁 Revisitando agora</label>
         </div>
       </div>
 
@@ -1256,6 +1245,10 @@
         <label>Considerações (ficam salvas em Anotações)</label>
         <textarea id="finishNotes" placeholder="O que achou? Pontos altos, pontos baixos, recomendaria?"></textarea>
       </div>
+      <div id="finishDateWrap">
+        <label>Terminei em</label>
+        <input type="date" id="finishDate">
+      </div>
       <label class="finish-flag">
         <input type="checkbox" id="finishFlag" checked>
         Terminei a obra
@@ -1291,6 +1284,40 @@
     <div id="refreshReport" class="refresh-report"></div>
     <div class="form-actions">
       <button type="button" class="btn-save" data-close>Fechar</button>
+    </div>
+  </div>
+</div>
+
+<div id="modalApis" class="modal-overlay" hidden>
+  <div class="modal">
+    <button class="modal-close" data-close type="button">&times;</button>
+    <h2>Configurações de APIs</h2>
+    <p class="finish-sub">Chaves grátis que melhoram a busca e o preenchimento automático. Sem elas, o app usa as fontes sem chave (iTunes, TVMaze, CheapShark), com cobertura menor.</p>
+    <div class="item-form active">
+      <div class="form-row">
+        <div>
+          <label>TMDB — filmes e séries (<a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">pegar chave</a>)</label>
+          <input type="password" id="apiTmdbKey" autocomplete="off" placeholder="cole sua chave TMDB">
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label>RAWG — jogos (<a href="https://rawg.io/apidocs" target="_blank" rel="noopener">pegar chave</a>)</label>
+          <input type="password" id="apiRawgKey" autocomplete="off" placeholder="cole sua chave RAWG">
+        </div>
+      </div>
+      <label style="display:flex;align-items:center;gap:6px;font-size:13.5px;margin:2px 0 8px;">
+        <input type="checkbox" id="apiShowKeys" style="width:auto;margin:0;"> Mostrar chaves
+      </label>
+      <label style="display:flex;align-items:flex-start;gap:6px;font-size:13.5px;margin:2px 0 4px;">
+        <input type="checkbox" id="apiSyncKeys" style="width:auto;margin:3px 0 0;"> <span>☁️ Guardar no servidor pra sincronizar entre aparelhos</span>
+      </label>
+      <p class="finish-sub" style="font-size:12.5px;">⚠️ Com isso ligado, as chaves ficam no Supabase e ficam acessíveis a quem tiver o seu código de sincronização. Desligado, elas ficam só neste aparelho.</p>
+      <p class="finish-sub" id="apiStatus"></p>
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" data-close>Fechar</button>
+        <button type="button" class="btn-save" id="btnApisSave">Salvar</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1363,6 +1390,8 @@
       rewatching: !!item.rewatching,
       rewatch_count: item.rewatchCount || 0,
       release_status: item.releaseStatus || null,
+      started_at: item.startedAt || null,
+      finished_at: item.finishedAt || null,
       year: item.year != null ? item.year : null,
       ref_link: item.refLink || null,
       synopsis: item.sinopse || null,
@@ -1392,6 +1421,8 @@
       rewatching: !!row.rewatching,
       rewatchCount: row.rewatch_count || 0,
       releaseStatus: row.release_status || null,
+      startedAt: row.started_at || '',
+      finishedAt: row.finished_at || '',
       year: row.year != null ? row.year : null,
       refLink: row.ref_link || '',
       sinopse: row.synopsis || '',
@@ -1450,6 +1481,14 @@
   function saveConsumo(list){
     if(!currentCode || !list.length) return;
     supabase.from(OBRAS_TABLE).upsert(list.map(obraToRow), { onConflict: 'id' }).then(function(res){
+      if(res.error && /started_at|finished_at/.test(res.error.message || '')){
+        // colunas novas ainda não criadas no Supabase: salva sem as datas pra não perder o resto
+        showSyncError('As datas de começo/fim ainda não estão sendo salvas no servidor — rode o SQL supabase_datas.sql no Supabase.');
+        supabase.from(OBRAS_TABLE).upsert(list.map(function(i){ var r = obraToRow(i); delete r.started_at; delete r.finished_at; return r; }), { onConflict: 'id' }).then(function(r2){
+          if(r2.error) console.error('erro ao salvar obras', r2.error);
+        });
+        return;
+      }
       if(res.error){ console.error('erro ao salvar obras', res.error); showSyncError('Não salvei no servidor — sua mudança pode se perder ao atualizar a página. (' + res.error.message + ')'); }
     });
   }
@@ -1597,7 +1636,7 @@
     return Math.round((target - today) / 86400000);
   }
 
-  // A obra ainda não tinha lançado quando entrou no app? (separa "estreou" de
+  // A obra ainda não tinha lançado quando entrou no app? (separa "já saiu" de
   // "jogo antigo que eu só ainda não comprei")
   function wasUnreleasedWhenAdded(item){
     if(!item.releaseDate || !item.addedAt) return false;
@@ -1608,13 +1647,18 @@
 
   // Texto da tag na linha da obra ('' = sem tag)
   function releaseTagText(item){
-    if(!item.releaseDate) return '';
-    var days = daysUntil(item.releaseDate);
-    if(days === null) return '';
-    if(days > 1) return '🗓 Lança em ' + days + ' dias · ' + formatDate(item.releaseDate);
-    if(days === 1) return '🗓 Lança amanhã · ' + formatDate(item.releaseDate);
-    if(days === 0) return '🗓 Lança hoje!';
-    if(item.status === 'wishlist' && wasUnreleasedWhenAdded(item)) return '🎉 Já estreou! · ' + formatDate(item.releaseDate);
+    if(item.releaseDate){
+      var days = daysUntil(item.releaseDate);
+      if(days !== null){
+        if(days > 1) return '🗓 Lança em ' + days + ' dias · ' + formatDate(item.releaseDate);
+        if(days === 1) return '🗓 Lança amanhã · ' + formatDate(item.releaseDate);
+        if(days === 0) return '🗓 Lança hoje!';
+        if(item.status === 'wishlist' && wasUnreleasedWhenAdded(item)) return '🎉 Já saiu! · ' + formatDate(item.releaseDate);
+      }
+    }
+    // situação vem da API (releaseStatus fica só internamente, sem campo no formulário)
+    var cat = CATEGORIES[item.category];
+    if(item.releaseStatus === 'ongoing' && cat && cat.showReleaseFlag) return '📡 Em lançamento';
     return '';
   }
 
@@ -1642,10 +1686,10 @@
     var c = computeReleaseAlerts();
     var lines = [];
     function line(n, one, many){ if(n > 0) lines.push(n + ' ' + (n === 1 ? 'obra da sua wishlist ' + one : 'obras da sua wishlist ' + many)); }
-    line(c.out, 'estreou!', 'estrearam!');
-    line(c.week, 'estreia essa semana!', 'estreiam essa semana!');
-    line(c.month, 'estreia esse mês!', 'estreiam esse mês!');
-    line(c.next, 'estreia próximo mês!', 'estreiam próximo mês!');
+    line(c.out, 'foi lançada!', 'foram lançadas!');
+    line(c.week, 'lança essa semana!', 'lançam essa semana!');
+    line(c.month, 'lança esse mês!', 'lançam esse mês!');
+    line(c.next, 'lança próximo mês!', 'lançam próximo mês!');
     return lines;
   }
 
@@ -1698,6 +1742,48 @@
   }
   function parseGenres(str){ return normGenres(String(str || '').split(','), true); }
 
+  // Livros: categorias do Google ("Fiction / Fantasy / Epic") e assuntos do Open Library
+  // vêm soltos e em inglês — reconhece palavras-chave e devolve o vocabulário curto em português.
+  var BOOK_GENRE_RULES = [
+    [/science fiction|sci-?fi|ficcao cientifica/, 'Ficção científica'],
+    [/fantasy|fantasia/, 'Fantasia'],
+    [/horror|terror/, 'Terror'],
+    [/mystery|detective|misterio|policial/, 'Mistério'],
+    [/thriller|suspense/, 'Suspense'],
+    [/romance/, 'Romance'],
+    [/adventure|aventura/, 'Aventura'],
+    [/dystopia|distopia/, 'Distopia'],
+    [/crime/, 'Crime'],
+    [/histor/, 'História'],
+    [/biograph|memoir|memoria/, 'Biografia'],
+    [/philosoph|filosofia/, 'Filosofia'],
+    [/psycholog|psicolog/, 'Psicologia'],
+    [/self-?help|autoajuda|desenvolvimento pessoal/, 'Autoajuda'],
+    [/poetry|poesia|poems/, 'Poesia'],
+    [/comic|graphic novel|quadrinhos/, 'Quadrinhos'],
+    [/young adult|juvenile|jovem/, 'Jovem adulto'],
+    [/drama/, 'Drama'],
+    [/humor|comedy|comedia/, 'Comédia'],
+    [/religio|spiritual/, 'Religião'],
+    [/business|economics|negocios|economia/, 'Negócios'],
+    [/science|ciencia/, 'Ciência'],
+    [/classic|classico/, 'Clássico'],
+    [/non-?fiction|nao ficcao/, 'Não ficção'],
+    [/(^|[^a-z-])fiction|^ficcao/, 'Ficção']
+  ];
+  function bookGenres(list){
+    var out = [];
+    (list || []).forEach(function(raw){
+      var norm = stripAccents(String(raw || '').toLowerCase());
+      if(!norm) return;
+      var hits = [];
+      BOOK_GENRE_RULES.forEach(function(rule){ if(rule[0].test(norm)) hits.push(rule[1]); });
+      if(hits.indexOf('Ficção científica') !== -1) hits = hits.filter(function(h){ return h !== 'Ficção'; });
+      hits.forEach(function(h){ addUnique(out, h); });
+    });
+    return out.slice(0, 6);
+  }
+
   var currentGenre = '';
   function refreshGenreFilter(){
     var sel = document.getElementById('genreFilter');
@@ -1707,7 +1793,7 @@
     var rw = consumoItems.filter(function(i){ return i.rewatching; }).length;
     if(currentGenre === '__rewatch__' ? rw === 0 : (currentGenre && !counts[currentGenre])) currentGenre = '';
     sel.hidden = names.length === 0 && rw === 0;
-    sel.innerHTML = '<option value="">Gênero: todos</option>' + (rw ? '<option value="__rewatch__"' + (currentGenre === '__rewatch__' ? ' selected' : '') + '>🔁 Revendo (' + rw + ')</option>' : '') + names.map(function(n){
+    sel.innerHTML = '<option value="">Gênero: todos</option>' + (rw ? '<option value="__rewatch__"' + (currentGenre === '__rewatch__' ? ' selected' : '') + '>🔁 Revisitando (' + rw + ')</option>' : '') + names.map(function(n){
       return '<option value="' + escapeHtml(n) + '"' + (n === currentGenre ? ' selected' : '') + '>' + escapeHtml(n) + ' (' + counts[n] + ')</option>';
     }).join('');
   }
@@ -1737,16 +1823,15 @@
   }
   function isDetailClickable(item){ return !!(item.sinopse || secondaryParts(item).length); }
 
-  // Uma linha só: CATEGORIA · gêneros · duração · 📡
+  // Uma linha só: CATEGORIA · gêneros · duração
   function metaLine(item, cat){
     var parts = [escapeHtml(cat.label)];
     if(item.genres && item.genres.length) parts.push(escapeHtml(item.genres.slice(0, 2).join(', ')));
     var d = formatDuration(item).replace('min/episódio', 'min/ep');
     if(d) parts.push(escapeHtml(d));
-    if(item.releaseStatus === 'ongoing') parts.push('<span title="Em lançamento">📡</span>');
     var rc = item.rewatchCount || 0;
-    if(item.rewatching) parts.push('<span title="Revendo agora' + (rc ? ' · já revi ' + rc + '×' : '') + '">🔁</span>');
-    else if(rc > 0) parts.push('<span title="Revi ' + rc + (rc === 1 ? ' vez' : ' vezes') + '">↺ ' + rc + '×</span>');
+    if(item.rewatching) parts.push('<span title="Revisitando agora' + (rc ? ' · já revisitei ' + rc + '×' : '') + '">🔁</span>');
+    else if(rc > 0) parts.push('<span title="Revisitei ' + rc + (rc === 1 ? ' vez' : ' vezes') + '">↺ ' + rc + '×</span>');
     return parts.join(' · ');
   }
 
@@ -1761,7 +1846,28 @@
     });
   }
 
-  // Revendo: começa pelo 🔁 em obras Terminei; ao terminar de novo, conta +1 e a marca sai
+  // ---------- datas de começo/fim (da PRIMEIRA vez; revisitas não mexem) ----------
+  function todayISO(){
+    var d = new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  // Só age quando o status MUDOU: entrar em Comecei grava o começo, entrar em Terminei grava o fim,
+  // sair de Terminei apaga o fim. Nunca sobrescreve data já preenchida.
+  function stampDates(item, prevStatus){
+    if(item.status === prevStatus) return;
+    if(item.rewatching || (item.rewatchCount || 0) > 0) return;
+    if(item.status === 'andamento' && !item.startedAt) item.startedAt = todayISO();
+    if(item.status === 'concluido'){ if(!item.finishedAt) item.finishedAt = todayISO(); }
+    else if(prevStatus === 'concluido') item.finishedAt = '';
+  }
+  // Linha discreta na obra: só as datas, sem cálculo ("▶ 02/03/2023 → ✓ 16/03/2023")
+  function datesLine(item){
+    var a = item.startedAt, b = item.finishedAt;
+    if(!a && !b) return '';
+    return (a ? '▶ ' + formatDate(a) : '') + (a && b ? ' → ' : '') + (b ? '✓ ' + formatDate(b) : '');
+  }
+
+  // Revisitando (rever/reler/rejogar): começa pelo 🔁 em obras Terminei; ao terminar de novo, conta +1 e a marca sai
   function startRewatch(item){
     item.rewatching = true;
     item.status = 'andamento';
@@ -1843,6 +1949,7 @@
           '<td class="col-title" data-label="Obra"><div class="t-title' + (isDetailClickable(item) ? ' has-sinopse' : '') + '"' + (isDetailClickable(item) ? ' data-act="synopsis" data-id="' + item.id + '" title="Ver detalhes"' : '') + '>' + escapeHtml(item.title) + (item.year ? ' <span class="t-year">(' + item.year + ')</span>' : '') + (isDetailClickable(item) ? ' <span class="t-synopsis-toggle">ⓘ</span>' : '') + '</div>' +
             '<div class="t-cat">' + metaLine(item, cat) + '</div>' +
             (releaseTagText(item) ? '<div class="t-release">' + escapeHtml(releaseTagText(item)) + '</div>' : '') +
+            (datesLine(item) ? '<div class="t-dates"' + ((item.rewatching || item.rewatchCount) ? ' title="Datas da primeira vez"' : '') + '>' + escapeHtml(datesLine(item)) + '</div>' : '') +
           '</td>' +
           '<td class="col-progress" data-label="Progresso">' + progressHtml + '</td>' +
           '<td class="col-notes" data-label="Notas">' +
@@ -1854,7 +1961,7 @@
           '</td>' +
           '<td class="col-actions" data-label="Ações">' +
             '<button data-act="finish" data-id="' + item.id + '" type="button" class="flag-btn' + (item.status === 'concluido' ? ' on' : '') + '" title="' + (item.status === 'concluido' ? 'Clique pra desmarcar como terminada' : 'Marcar como terminada') + '">' + (item.status === 'concluido' ? '☑' : '☐') + ' Terminei</button>' +
-            (item.status === 'concluido' && !item.rewatching ? '<button data-act="rewatch" data-id="' + item.id + '" type="button" title="Rever esta obra">🔁</button>' : '') +
+            (item.status === 'concluido' && !item.rewatching ? '<button data-act="rewatch" data-id="' + item.id + '" type="button" title="Revisitar esta obra">🔁</button>' : '') +
             '<button data-act="edit" data-id="' + item.id + '" type="button">Editar</button>' +
           '</td>' +
         '</tr>'
@@ -1945,18 +2052,21 @@
 
     if(act === 'inc'){
       var prevInc = item.progressCurrent || 0;
+      var prevStatusInc = item.status;
       item.progressCurrent = prevInc + 1;
       if(item.progressTotal && item.progressCurrent >= item.progressTotal){
         item.progressCurrent = item.progressTotal;
       }
       var justFinished = crossedFinish(item.status, prevInc, item.progressCurrent, item.progressTotal);
       item.status = justFinished ? 'concluido' : autoStatus(item.status, item.progressCurrent, item.rewatching);
+      stampDates(item, prevStatusInc);
       if(justFinished){ completeSecondary(item); completeRewatch(item); }
       saveConsumo(consumoItems);
       renderConsumo();
       if(justFinished) openFinishModal(item.id);
     } else if(act === 'dec'){
       var prevDec = item.progressCurrent || 0;
+      var prevStatusDec = item.status;
       item.progressCurrent = Math.max(0, prevDec - 1);
       if(item.progressTotal && item.status === 'concluido' && prevDec >= item.progressTotal && item.progressCurrent < item.progressTotal){
         // voltou de "completo" pra parcial: desfaz o Terminei
@@ -1964,16 +2074,22 @@
       } else {
         item.status = autoStatus(item.status, item.progressCurrent, item.rewatching);
       }
+      stampDates(item, prevStatusDec);
+      // progresso voltou a zero e a obra voltou pra Na Fila: desfaz também o "comecei em" automático
+      if(prevStatusDec === 'andamento' && item.status === 'fila' && !item.rewatching && !(item.rewatchCount > 0)) item.startedAt = '';
       saveConsumo(consumoItems);
       renderConsumo();
     } else if(act === 'finish'){
       if(item.status === 'concluido'){
         // desmarcar o flag
         item.status = (item.progressCurrent || 0) > 0 ? 'andamento' : 'fila';
+        stampDates(item, 'concluido');
         saveConsumo(consumoItems);
         renderConsumo();
       } else {
+        var prevStatusFin = item.status;
         item.status = 'concluido';
+        stampDates(item, prevStatusFin);
         // completa o progresso (ex: minutos cheios do filme); em jogos mantém as horas jogadas reais
         if(item.progressTotal && item.category !== 'jogo'){
           item.progressCurrent = item.progressTotal;
@@ -1985,7 +2101,7 @@
         openFinishModal(item.id);
       }
     } else if(act === 'rewatch'){
-      if(!confirm('Começar a rever "' + item.title + '"? O progresso volta a zero e ela vai pra Comecei.')) return;
+      if(!confirm('Começar a revisitar "' + item.title + '"? O progresso volta a zero e ela vai pra Comecei.')) return;
       startRewatch(item);
       saveConsumo(consumoItems);
       renderConsumo();
@@ -2301,6 +2417,8 @@
     document.getElementById('fGenres').value = '';
     document.getElementById('fRewatching').checked = false;
     document.getElementById('fRewatchCount').value = '';
+    document.getElementById('fStartedAt').value = '';
+    document.getElementById('fFinishedAt').value = '';
     document.getElementById('fReleaseStatus').value = '';
     document.getElementById('communityNote').textContent = '';
     setStars(0);
@@ -2340,6 +2458,8 @@
       document.getElementById('fRewatching').checked = !!item.rewatching;
       document.getElementById('fRewatchCount').value = item.rewatchCount ? item.rewatchCount : '';
       document.getElementById('fReleaseStatus').value = item.releaseStatus || '';
+      document.getElementById('fStartedAt').value = item.startedAt || '';
+      document.getElementById('fFinishedAt').value = item.finishedAt || '';
       document.getElementById('fNotes').value = item.notes || '';
       setStars(item.rating || 0);
       document.getElementById('btnDeleteConsumo').hidden = false;
@@ -2382,7 +2502,6 @@
     }
     document.getElementById('fChaptersWrap').hidden = !cat.showChapters;
     document.getElementById('fVolumesWrap').hidden = !cat.showVolumes;
-    document.getElementById('fReleaseStatusWrap').hidden = !cat.showReleaseFlag;
     document.getElementById('btnOpenHLTB').hidden = !cat.showHLTB;
   }
 
@@ -2466,7 +2585,10 @@
 
     var existingItem = id ? consumoItems.find(function(i){ return i.id === id; }) : null;
     var prevProgress = existingItem ? (existingItem.progressCurrent || 0) : 0;
-    // desmarcar "Revendo" numa obra que estava sendo revista = desistir da revisão: volta pra Terminei, sem contar
+    var prevStatusForm = existingItem ? existingItem.status : null;
+    var startedAt = document.getElementById('fStartedAt').value || '';
+    var finishedAt = document.getElementById('fFinishedAt').value || '';
+    // desmarcar "Revisitando" numa obra que estava sendo revisitada = desistir da revisão: volta pra Terminei, sem contar
     var cancelRewatch = !!(existingItem && existingItem.rewatching && !rewatching);
     if(cancelRewatch && progressTotal && category !== 'jogo') progressCurrent = progressTotal;
     var formJustFinished = !cancelRewatch && crossedFinish(status, prevProgress, progressCurrent, progressTotal);
@@ -2491,6 +2613,9 @@
         item.genres = genres;
         item.rewatching = rewatching;
         item.rewatchCount = rewatchCount;
+        item.startedAt = startedAt;
+        item.finishedAt = finishedAt;
+        stampDates(item, prevStatusForm);
         if(formJustFinished) completeRewatch(item);
         item.releaseStatus = releaseStatus;
         item.year = year;
@@ -2520,6 +2645,8 @@
         genres: genres,
         rewatching: rewatching,
         rewatchCount: rewatchCount,
+        startedAt: startedAt,
+        finishedAt: finishedAt,
         releaseStatus: releaseStatus,
         year: year,
         refLink: refLink,
@@ -2555,64 +2682,92 @@
   });
 
   var searchCategoryEl = document.getElementById('searchCategory');
-  var rawgKeyBox = document.getElementById('rawgKeyBox');
-  var rawgKeyMissing = document.getElementById('rawgKeyMissing');
-  var rawgKeyOk = document.getElementById('rawgKeyOk');
-  var rawgKeyInputRow = document.getElementById('rawgKeyInputRow');
-  var rawgKeyInput = document.getElementById('rawgKeyInput');
+  // ---------- configurações de APIs (chaves TMDB / RAWG) ----------
+  // As chaves ficam no localStorage de cada aparelho. Opcionalmente também vão pro Supabase
+  // (tabela hobbydiario_config, por sync_code) pra aparecerem nos outros aparelhos.
+  var KEYS_SYNC_STORAGE = 'hobbydiario_keys_sync';
+  var CONFIG_TABLE = 'hobbydiario_config';
+  var modalApis = document.getElementById('modalApis');
+  var apiTmdbInput = document.getElementById('apiTmdbKey');
+  var apiRawgInput = document.getElementById('apiRawgKey');
+  var apiShowKeys = document.getElementById('apiShowKeys');
+  var apiSyncKeys = document.getElementById('apiSyncKeys');
+  var apiStatus = document.getElementById('apiStatus');
 
-  function updateRawgKeyBox(){
-    var isJogo = searchCategoryEl.value === 'jogo';
-    rawgKeyBox.hidden = !isJogo;
-    if(!isJogo) return;
-    var hasKey = !!getRawgKey();
-    rawgKeyMissing.hidden = hasKey;
-    rawgKeyOk.hidden = !hasKey;
-    rawgKeyInputRow.hidden = hasKey;
+  function keysSyncOn(){ return localStorage.getItem(KEYS_SYNC_STORAGE) === '1'; }
+  function setLocalKey(storageKey, value){
+    if(value) localStorage.setItem(storageKey, value); else localStorage.removeItem(storageKey);
   }
-  searchCategoryEl.addEventListener('change', updateRawgKeyBox);
-  updateRawgKeyBox();
-
-  document.getElementById('btnRawgKeySave').addEventListener('click', function(){
-    var key = rawgKeyInput.value.trim();
-    if(!key) return;
-    localStorage.setItem(RAWG_KEY_STORAGE, key);
-    rawgKeyInput.value = '';
-    updateRawgKeyBox();
-  });
-  document.getElementById('btnRawgKeyClear').addEventListener('click', function(){
-    localStorage.removeItem(RAWG_KEY_STORAGE);
-    updateRawgKeyBox();
-  });
-
-  var tmdbKeyBox = document.getElementById('tmdbKeyBox');
-  var tmdbKeyMissing = document.getElementById('tmdbKeyMissing');
-  var tmdbKeyOk = document.getElementById('tmdbKeyOk');
-  var tmdbKeyInputRow = document.getElementById('tmdbKeyInputRow');
-  var tmdbKeyInput = document.getElementById('tmdbKeyInput');
-
-  function updateTmdbKeyBox(){
-    var isRelevant = (searchCategoryEl.value === 'filme' || searchCategoryEl.value === 'serie');
-    tmdbKeyBox.hidden = !isRelevant;
-    if(!isRelevant) return;
-    var hasKey = !!getTmdbKey();
-    tmdbKeyMissing.hidden = hasKey;
-    tmdbKeyOk.hidden = !hasKey;
-    tmdbKeyInputRow.hidden = hasKey;
+  function fillApiInputs(){
+    apiTmdbInput.value = getTmdbKey();
+    apiRawgInput.value = getRawgKey();
   }
-  searchCategoryEl.addEventListener('change', updateTmdbKeyBox);
-  updateTmdbKeyBox();
+  function openApiSettings(){
+    fillApiInputs();
+    apiSyncKeys.checked = keysSyncOn();
+    apiShowKeys.checked = false;
+    apiTmdbInput.type = apiRawgInput.type = 'password';
+    apiStatus.textContent = '';
+    modalApis.hidden = false;
+  }
+  function closeApiSettings(){ modalApis.hidden = true; }
 
-  document.getElementById('btnTmdbKeySave').addEventListener('click', function(){
-    var key = tmdbKeyInput.value.trim();
-    if(!key) return;
-    localStorage.setItem(TMDB_KEY_STORAGE, key);
-    tmdbKeyInput.value = '';
-    updateTmdbKeyBox();
+  apiShowKeys.addEventListener('change', function(){
+    apiTmdbInput.type = apiRawgInput.type = apiShowKeys.checked ? 'text' : 'password';
   });
-  document.getElementById('btnTmdbKeyClear').addEventListener('click', function(){
-    localStorage.removeItem(TMDB_KEY_STORAGE);
-    updateTmdbKeyBox();
+  document.getElementById('btnApiSettings').addEventListener('click', openApiSettings);
+  modalApis.addEventListener('click', function(e){
+    if(e.target.closest('[data-close]') || e.target === modalApis) closeApiSettings();
+  });
+
+  function pushKeysRemote(){
+    return supabase.from(CONFIG_TABLE).upsert({
+      sync_code: currentCode,
+      tmdb_key: getTmdbKey() || null,
+      rawg_key: getRawgKey() || null,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'sync_code' }).then(function(res){ return res.error || null; });
+  }
+  function deleteKeysRemote(){
+    return supabase.from(CONFIG_TABLE).delete().eq('sync_code', currentCode).then(function(res){ return res.error || null; });
+  }
+
+  // Ao conectar: se existe cópia no servidor, ela vale (foi salva de propósito) e vira a chave local.
+  function pullKeysRemote(){
+    if(!currentCode) return;
+    supabase.from(CONFIG_TABLE).select('tmdb_key,rawg_key').eq('sync_code', currentCode).then(function(res){
+      if(res.error || !res.data || !res.data.length) return; // sem tabela/sem cópia: segue só com o local
+      var d = res.data[0];
+      if(d.tmdb_key) localStorage.setItem(TMDB_KEY_STORAGE, d.tmdb_key);
+      if(d.rawg_key) localStorage.setItem(RAWG_KEY_STORAGE, d.rawg_key);
+      localStorage.setItem(KEYS_SYNC_STORAGE, '1');
+      if(!modalApis.hidden){ fillApiInputs(); apiSyncKeys.checked = true; }
+    }, function(){});
+  }
+
+  document.getElementById('btnApisSave').addEventListener('click', function(){
+    setLocalKey(TMDB_KEY_STORAGE, apiTmdbInput.value.trim());
+    setLocalKey(RAWG_KEY_STORAGE, apiRawgInput.value.trim());
+    if(apiSyncKeys.checked){
+      apiStatus.textContent = 'Salvando no servidor…';
+      pushKeysRemote().then(function(err){
+        if(err){
+          console.error('erro ao salvar chaves', err);
+          apiStatus.textContent = '⚠️ Salvas neste aparelho, mas não no servidor (' + err.message + '). Confira se o SQL da tabela hobbydiario_config foi executado no Supabase.';
+          return;
+        }
+        localStorage.setItem(KEYS_SYNC_STORAGE, '1');
+        apiStatus.textContent = '✓ Salvas neste aparelho e no servidor.';
+      });
+    } else if(keysSyncOn()){
+      deleteKeysRemote().then(function(err){
+        if(err){ apiStatus.textContent = '⚠️ Salvas neste aparelho, mas não consegui apagar a cópia do servidor (' + err.message + ').'; return; }
+        localStorage.removeItem(KEYS_SYNC_STORAGE);
+        apiStatus.textContent = '✓ Salvas só neste aparelho; a cópia do servidor foi apagada.';
+      });
+    } else {
+      apiStatus.textContent = '✓ Salvas neste aparelho.';
+    }
   });
 
   function runSearch(){
@@ -2696,125 +2851,122 @@
     updateProgressLabel();
   }
 
-  // Fetches richer per-item data (community rating, duration, total count) for the
-  // selected search result. Each category uses whatever free, no-key source can provide it;
-  // where no reliable free source exists, that field is left blank for manual entry.
-  function enrichResult(cat, r){
-    if(cat === 'serie'){ return (r.source === 'tmdb-tv') ? enrichSerieTMDB(r) : enrichSerie(r); }
-    if(cat === 'livro') return enrichLivro(r);
-    if(cat === 'filme') return (r.source === 'tmdb') ? enrichFilme(r) : Promise.resolve(r);
-    if(cat === 'manga' || cat === 'anime') return Promise.resolve(r); // AniList já traz tudo na busca
-    if(cat === 'jogo') return enrichJogo(r);
-    return Promise.resolve(r);
-  }
-
-  function enrichJogo(r){
-    var key = getRawgKey();
-    if(!key || !r.id) return Promise.resolve(r); // CheapShark (sem chave) não tem sinopse
-    return fetch('https://api.rawg.io/api/games/' + r.id + '?key=' + encodeURIComponent(key))
-      .then(function(res){ if(!res.ok) throw new Error('falha'); return res.json(); })
-      .then(function(data){
-        var extra = r.extra || {};
-        extra.sinopse = data && data.description_raw ? data.description_raw : '';
-        r.extra = extra;
-        return r;
-      })
-      .catch(function(){ return r; });
-  }
-
-  function enrichSerieTMDB(r){
-    var key = getTmdbKey();
-    if(!key || !r.id) return Promise.resolve(r);
-    return fetch('https://api.themoviedb.org/3/tv/' + r.id + '?api_key=' + encodeURIComponent(key) + '&language=pt-BR')
-      .then(function(res){ if(!res.ok) throw new Error('falha'); return res.json(); })
-      .then(function(data){
-        var extra = r.extra || {};
-        if(data){
-          if(data.number_of_episodes){ extra.total = data.number_of_episodes; }
-          if(data.episode_run_time && data.episode_run_time.length){
-            extra.duration = data.episode_run_time[0] + ' min/episódio';
-          }
-          if(data.status){
-            extra.releaseStatus = (data.status === 'Ended' || data.status === 'Canceled') ? 'finished' : 'ongoing';
-          }
-        }
-        r.extra = extra;
-        return r;
-      })
-      .catch(function(){ return r; });
-  }
-
-  function enrichSerie(r){
-    if(!r.id) return Promise.resolve(r);
-    return fetch('https://api.tvmaze.com/shows/' + r.id + '?embed=episodes')
-      .then(function(res){ if(!res.ok) throw new Error('falha'); return res.json(); })
-      .then(function(show){
-        var extra = r.extra || {};
-        extra.communityRating = (show.rating && show.rating.average != null) ? show.rating.average : null;
-        var runtime = show.averageRuntime || show.runtime;
-        extra.duration = runtime ? (runtime + ' min/episódio') : '';
-        var eps = show._embedded && show._embedded.episodes;
-        if(eps && eps.length){ extra.total = eps.length; }
-        if(show.status){ extra.releaseStatus = (show.status === 'Ended') ? 'finished' : 'ongoing'; }
-        if(show.summary){ extra.sinopse = stripHtml(show.summary); }
-        r.extra = extra;
-        return r;
-      })
-      .catch(function(){ return r; });
-  }
-
-  function enrichFilme(r){
-    var key = getTmdbKey();
-    if(!key || !r.id) return Promise.resolve(r);
-    return fetch('https://api.themoviedb.org/3/movie/' + r.id + '?api_key=' + encodeURIComponent(key) + '&language=pt-BR')
-      .then(function(res){ if(!res.ok) throw new Error('falha'); return res.json(); })
-      .then(function(data){
-        var extra = r.extra || {};
-        if(data && data.runtime){ extra.total = data.runtime; }
-        r.extra = extra;
-        return r;
-      })
-      .catch(function(){ return r; });
-  }
-
-  function enrichLivro(r){
-    var olWork = r.workKey
-      ? fetch('https://openlibrary.org' + r.workKey + '.json')
-          .then(function(res){ return res.ok ? res.json() : null; })
-          .catch(function(){ return null; })
-      : Promise.resolve(null);
-
-    var olRating = r.workKey
-      ? fetch('https://openlibrary.org' + r.workKey + '/ratings.json')
-          .then(function(res){ return res.ok ? res.json() : null; })
-          .then(function(data){
-            return (data && data.summary && data.summary.average) ? Math.round(data.summary.average * 2 * 10) / 10 : null; // 0-5 -> 0-10
-          })
-          .catch(function(){ return null; })
-      : Promise.resolve(null);
-
-    // Open Library raramente tem avaliação E às vezes não tem nº de páginas
-    // na busca — o Google Books cobre bem os dois, então sempre consultamos
-    // como complemento e preenchemos só o que estiver faltando.
-    var gBooks = fetch('https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(r.title))
-      .then(function(res){ return res.ok ? res.json() : null; })
-      .then(function(data){ return (data && data.items && data.items[0] && data.items[0].volumeInfo) || null; })
-      .catch(function(){ return null; });
-
-    return Promise.all([olRating, gBooks, olWork]).then(function(results){
-      var rating = results[0];
-      var gInfo = results[1];
-      var work = results[2];
-      var extra = r.extra || {};
-      extra.communityRating = (rating != null) ? rating : ((gInfo && gInfo.averageRating) ? Math.round(gInfo.averageRating * 2 * 10) / 10 : null);
-      if(!extra.total && gInfo && gInfo.pageCount){
-        extra.total = gInfo.pageCount;
-      }
-      var olDescription = work && work.description ? (typeof work.description === 'string' ? work.description : work.description.value) : '';
-      extra.sinopse = stripHtml(olDescription || (gInfo && gInfo.description) || '');
-      r.extra = extra;
-      return r;
+  // Enriquece o resultado escolhido na busca com as MESMAS funções por ID do "Atualizar dados"
+  // (tmdbMovieById, tmdbTvById, tvmazeById, rawgById, anilistById, enrichLivro).
+  // O que a busca já trouxe fica; o que a função por ID devolve preenche/atualiza por cima.
+  function mergeResult(r, d){
+    if(!d) return r;
+    var extra = Object.assign({}, r.extra || {});
+    var dx = d.extra || {};
+    Object.keys(dx).forEach(function(k){
+      var v = dx[k];
+      if(v == null || v === '' || (Array.isArray(v) && !v.length)) return;
+      extra[k] = v;
     });
+    r.extra = extra;
+    if(!r.cover && d.cover) r.cover = d.cover;
+    return r;
+  }
+
+  async function enrichResult(cat, r){
+    var key;
+    try{
+      if(cat === 'filme' && r.source === 'tmdb'){
+        key = getTmdbKey();
+        if(key) return mergeResult(r, await tmdbMovieById(r.id, key));
+      } else if(cat === 'serie' && r.source === 'tmdb-tv'){
+        key = getTmdbKey();
+        if(key) return mergeResult(r, await tmdbTvById(r.id, key));
+      } else if(cat === 'serie' && r.id){
+        return mergeResult(r, await tvmazeById(r.id));
+      } else if(cat === 'jogo' && r.id){
+        key = getRawgKey();
+        if(key) return mergeResult(r, await rawgById(r.id, key));
+      } else if((cat === 'anime' || cat === 'manga') && r.id){
+        return mergeResult(r, await anilistById(r.id, cat === 'anime' ? 'ANIME' : 'MANGA'));
+      } else if(cat === 'livro'){
+        return await enrichLivro(r);
+      }
+    }catch(e){ console.warn('enriquecimento falhou', e); }
+    return r;
+  }
+
+  function medianOf(nums){
+    var a = nums.filter(function(n){ return typeof n === 'number' && n > 0; }).sort(function(x, y){ return x - y; });
+    if(!a.length) return null;
+    var mid = Math.floor(a.length / 2);
+    return Math.round(a.length % 2 ? a[mid] : (a[mid - 1] + a[mid]) / 2);
+  }
+
+  // Livros: Open Library (obra, edições, avaliação) + Google Books só com título IGUAL.
+  // Páginas: mediana das edições do Open Library; se não houver, Google Books.
+  // Aceita { workKey, title: "Título — Autor", extra } e funciona também sem workKey (só Google).
+  async function enrichLivro(r){
+    var title = baseTitle(r.title);
+    var author = (String(r.title || '').split(' — ')[1] || '').trim();
+    var wantTitle = normTitle(title);
+    var extra = r.extra || {};
+
+    var work = null, olRating = null, olPages = null;
+    if(r.workKey){
+      await paceKind('openlibrary');
+      var ol = await Promise.all([
+        rjson('https://openlibrary.org' + r.workKey + '.json').catch(function(){ return null; }),
+        rjson('https://openlibrary.org' + r.workKey + '/ratings.json').catch(function(){ return null; }),
+        rjson('https://openlibrary.org' + r.workKey + '/editions.json?limit=100').catch(function(){ return null; })
+      ]);
+      work = ol[0];
+      if(ol[1] && ol[1].summary && ol[1].summary.average) olRating = Math.round(ol[1].summary.average * 2 * 10) / 10; // 0-5 -> 0-10
+      if(ol[2] && ol[2].entries) olPages = medianOf(ol[2].entries.map(function(e){ return e.number_of_pages; }));
+    }
+
+    // Google Books: intitle + inauthor, e só vale resultado com o mesmo título
+    var gMatches = [];
+    if(title){
+      try{
+        await paceKind('gbooks');
+        var q = 'intitle:"' + title + '"' + (author ? ' inauthor:"' + author + '"' : '');
+        var g = await rjson('https://www.googleapis.com/books/v1/volumes?maxResults=10&printType=books&q=' + encodeURIComponent(q));
+        gMatches = ((g && g.items) || []).map(function(i){ return i.volumeInfo || {}; })
+          .filter(function(v){ return normTitle(v.title) === wantTitle; });
+      }catch(e){ gMatches = []; }
+    }
+    function gFirst(fn){ for(var i = 0; i < gMatches.length; i++){ var v = fn(gMatches[i]); if(v) return v; } return null; }
+
+    var gRating = gFirst(function(v){ return v.averageRating; });
+    extra.communityRating = olRating != null ? olRating
+      : (gRating ? Math.round(gRating * 2 * 10) / 10 : (extra.communityRating != null ? extra.communityRating : null));
+
+    extra.total = extra.total || olPages || gFirst(function(v){ return v.pageCount; }) || null;
+
+    var olDescription = work && work.description ? (typeof work.description === 'string' ? work.description : work.description.value) : '';
+    extra.sinopse = stripHtml(olDescription || gFirst(function(v){ return v.description; }) || extra.sinopse || '');
+
+    var cats = [];
+    gMatches.forEach(function(v){ (v.categories || []).forEach(function(c){ cats.push(c); }); });
+    var subjects = (work && work.subjects) || [];
+    var genres = bookGenres(cats.concat(subjects));
+    if(genres.length) extra.genres = genres;
+
+    if(!extra.year){
+      var yr = work && work.first_publish_date ? String(work.first_publish_date).match(/\d{4}/) : null;
+      if(!yr){
+        var gy = gFirst(function(v){ var m = String(v.publishedDate || '').match(/\d{4}/); return m ? m[0] : null; });
+        yr = gy ? [gy] : null;
+      }
+      if(yr) extra.year = parseInt(yr[0], 10);
+    }
+
+    if(!r.cover){
+      var olCover = work && work.covers && work.covers.filter(function(c){ return c > 0; })[0];
+      if(olCover) r.cover = 'https://covers.openlibrary.org/b/id/' + olCover + '-M.jpg';
+      else {
+        var th = gFirst(function(v){ return v.imageLinks && (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail); });
+        if(th) r.cover = th.replace(/^http:/, 'https:');
+      }
+    }
+    r.extra = extra;
+    return r;
   }
 
   function searchTVMaze(query){
@@ -2835,7 +2987,7 @@
             extra: {
               communityRating: (show.rating && show.rating.average != null) ? show.rating.average : null,
               duration: (show.averageRuntime || show.runtime) ? (show.averageRuntime || show.runtime) + ' min/episódio' : '',
-              releaseStatus: show.status ? (show.status === 'Ended' ? 'finished' : 'ongoing') : null,
+              releaseStatus: tvmazeStatus(show.status),
               year: show.premiered ? parseInt(show.premiered.slice(0,4), 10) : null,
               refLink: show.url || '',
               genres: normGenres(show.genres),
@@ -2961,7 +3113,7 @@
           refLink: r.trackViewUrl || '',
           releaseDate: r.releaseDate ? r.releaseDate.slice(0, 10) : '',
           sinopse: r.longDescription || r.description || '',
-          note: 'Busca via iTunes (sem chave TMDB) — cobertura menor e sem nota. Cole uma chave TMDB acima pra melhorar isso.'
+          note: 'Busca via iTunes (sem chave TMDB) — cobertura menor e sem nota. Cadastre uma chave TMDB em ⚙ Configurações de APIs (barra do topo) pra melhorar isso.'
         }
       });
     });
@@ -3044,12 +3196,12 @@
     }
     if(status === 'NOT_YET_RELEASED'){
       var label = sd.month ? (('0' + sd.month).slice(-2) + '/' + sd.year) : String(sd.year);
-      return { date: '', note: 'Previsão de estreia: ' + label + ' (a fonte ainda não tem o dia) — preencha a data exata quando for confirmada.' };
+      return { date: '', note: 'Previsão de lançamento: ' + label + ' (a fonte ainda não tem o dia) — preencha a data exata quando for confirmada.' };
     }
     return { date: '', note: '' };
   }
 
-  var ANILIST_FIELDS = 'id title{ romaji english } coverImage{ large } chapters volumes episodes duration averageScore startDate{ year month day } status genres description(asHtml:false)';
+  var ANILIST_FIELDS = 'id idMal title{ romaji english } coverImage{ large } chapters volumes episodes nextAiringEpisode{ episode } duration averageScore startDate{ year month day } status genres description(asHtml:false)';
 
   function mapAniListMedia(m, type){
     var title = (m.title && (m.title.english || m.title.romaji)) || '';
@@ -3060,8 +3212,15 @@
     var refLink = m.id ? ('https://anilist.co/' + (type === 'MANGA' ? 'manga' : 'anime') + '/' + m.id) : '';
     var sinopse = stripHtml(m.description);
     var start = anilistStartDate(m.startDate, m.status);
+    // anime em exibição: total = episódios já exibidos (próximo a sair - 1), não o previsto
+    var animeTotal = m.episodes || null;
+    if(m.status === 'RELEASING' && m.nextAiringEpisode && m.nextAiringEpisode.episode > 1){
+      animeTotal = m.nextAiringEpisode.episode - 1;
+    }
     if(type === 'MANGA'){
       return {
+        id: m.id,
+        idMal: m.idMal || null,
         title: title,
         cover: cover,
         subtitle: [year, m.chapters ? m.chapters + ' caps.' : 'em andamento'].filter(Boolean).join(' · '),
@@ -3069,12 +3228,14 @@
       };
     }
     return {
+      id: m.id,
+      idMal: m.idMal || null,
       title: title,
       cover: cover,
-      subtitle: [year, m.episodes ? m.episodes + ' eps.' : 'em andamento'].filter(Boolean).join(' · '),
+      subtitle: [year, animeTotal ? animeTotal + ' eps.' : 'em andamento'].filter(Boolean).join(' · '),
       extra: {
         genres: normGenres(m.genres),
-        total: m.episodes || null,
+        total: animeTotal,
         communityRating: rating,
         duration: m.duration ? (m.duration + ' min/episódio') : '',
         releaseStatus: releaseStatus,
@@ -3156,7 +3317,7 @@
             extra: {
               communityRating: null,
               duration: '',
-              note: 'Sem chave RAWG configurada — a CheapShark só compara preços. Cole uma chave grátis da RAWG acima pra puxar nota e tempo de zerar automaticamente, ou preencha manualmente.'
+              note: 'Sem chave RAWG configurada — a CheapShark só compara preços. Cadastre uma chave grátis da RAWG em ⚙ Configurações de APIs (barra do topo) pra puxar nota, gêneros e sinopse automaticamente, ou preencha manualmente.'
             }
           };
         });
@@ -3269,7 +3430,6 @@
       parts.push(label);
     }
     secondaryParts(item).forEach(function(p){ parts.push(p); });
-    if(item.releaseStatus === 'ongoing') parts.push('em lançamento');
     return parts.join(' · ');
   }
 
@@ -3308,6 +3468,9 @@
     paintStars(finishStars, item.rating || 0);
     document.getElementById('finishNotes').value = item.notes || '';
     document.getElementById('finishFlag').checked = true;
+    // a data é da primeira vez: ao terminar uma revisita ela não aparece
+    document.getElementById('finishDateWrap').hidden = (item.rewatchCount || 0) > 0;
+    document.getElementById('finishDate').value = item.finishedAt || todayISO();
     modalFinish.hidden = false;
   }
   function closeFinishModal(){ modalFinish.hidden = true; }
@@ -3326,6 +3489,9 @@
     // flag desmarcado = "ainda não terminei": volta pra Comecei (ou Na Fila se não tem progresso)
     if(!document.getElementById('finishFlag').checked && item.status === 'concluido'){
       item.status = (item.progressCurrent || 0) > 0 ? 'andamento' : 'fila';
+      stampDates(item, 'concluido');
+    } else if(document.getElementById('finishFlag').checked && !document.getElementById('finishDateWrap').hidden){
+      item.finishedAt = document.getElementById('finishDate').value || '';
     }
     saveConsumo(consumoItems);
     renderConsumo();
@@ -3339,6 +3505,7 @@
       closeGeralModal();
       closeFinishModal();
       document.getElementById('modalRefresh').hidden = true;
+      document.getElementById('modalApis').hidden = true;
       closeSynopsisModal();
     }
   });
@@ -3350,7 +3517,7 @@
   // Só preenche se estiver vazio: ano, capa, link de referência.
   var refreshState = { running: false, cancel: false };
   var refreshLastCall = {};
-  var REFRESH_GAPS = { anilist: 1200, tvmaze: 600, openlibrary: 800, tmdb: 150, rawg: 300 };
+  var REFRESH_GAPS = { anilist: 1200, tvmaze: 600, openlibrary: 800, tmdb: 150, rawg: 300, jikan: 1000, gbooks: 400 };
 
   function sleep(ms){ return new Promise(function(resolve){ setTimeout(resolve, ms); }); }
 
@@ -3377,6 +3544,25 @@
       var en = await rjson('https://api.themoviedb.org/3/' + kind + '/' + id + '?api_key=' + encodeURIComponent(key) + '&language=en-US');
       return en.overview || '';
     }catch(e){ return ''; }
+  }
+
+  // Série sem episode_run_time no TMDB: usa a duração do último (ou próximo) episódio
+  function tmdbTvRuntime(d){
+    var rt = (d.episode_run_time && d.episode_run_time.length) ? d.episode_run_time[0] : null;
+    if(!rt && d.last_episode_to_air && d.last_episode_to_air.runtime) rt = d.last_episode_to_air.runtime;
+    if(!rt && d.next_episode_to_air && d.next_episode_to_air.runtime) rt = d.next_episode_to_air.runtime;
+    return rt ? rt + ' min/episódio' : '';
+  }
+  // só marca "em lançamento" quando a série está de fato no ar (não "em produção/planejada")
+  function tmdbTvStatus(st){
+    if(st === 'Returning Series') return 'ongoing';
+    if(st === 'Ended' || st === 'Canceled') return 'finished';
+    return null;
+  }
+  function tvmazeStatus(st){
+    if(st === 'Running') return 'ongoing';
+    if(st === 'Ended') return 'finished';
+    return null;
   }
 
   async function tmdbMovieById(id, key){
@@ -3408,8 +3594,8 @@
       extra: {
         communityRating: tmdbRating(d.vote_average),
         total: d.number_of_episodes || null,
-        duration: (d.episode_run_time && d.episode_run_time.length) ? d.episode_run_time[0] + ' min/episódio' : '',
-        releaseStatus: d.status ? ((d.status === 'Ended' || d.status === 'Canceled') ? 'finished' : 'ongoing') : null,
+        duration: tmdbTvRuntime(d),
+        releaseStatus: tmdbTvStatus(d.status),
         year: yearOf(d.first_air_date),
         refLink: 'https://www.themoviedb.org/tv/' + d.id,
         genres: tmdbGenres((d.genres || []).map(function(x){ return x.id; })),
@@ -3431,7 +3617,7 @@
         communityRating: (show.rating && show.rating.average != null) ? show.rating.average : null,
         total: (eps && eps.length) ? eps.length : null,
         duration: runtime ? runtime + ' min/episódio' : '',
-        releaseStatus: show.status ? (show.status === 'Ended' ? 'finished' : 'ongoing') : null,
+        releaseStatus: tvmazeStatus(show.status),
         year: yearOf(show.premiered),
         refLink: show.url || '',
         genres: normGenres(show.genres),
@@ -3458,6 +3644,14 @@
     };
   }
 
+  // Mangá sem capítulos/volumes na AniList: completa pelo Jikan (MyAnimeList) usando o idMal
+  async function jikanMangaById(malId){
+    await paceKind('jikan');
+    var d = await rjson('https://api.jikan.moe/v4/manga/' + malId);
+    var m = d && d.data;
+    return m ? { chapters: m.chapters || null, volumes: m.volumes || null } : null;
+  }
+
   async function anilistById(id, type){
     await paceKind('anilist');
     var gql = 'query($id:Int){ Media(id:$id, type:' + type + '){ ' + ANILIST_FIELDS + ' } }';
@@ -3467,7 +3661,18 @@
       body: JSON.stringify({ query: gql, variables: { id: id } })
     });
     var m = data && data.data && data.data.Media;
-    return m ? mapAniListMedia(m, type) : null;
+    if(!m) return null;
+    var r = mapAniListMedia(m, type);
+    if(type === 'MANGA' && m.idMal && (!r.extra.total || !r.extra.volumesTotal)){
+      try{
+        var j = await jikanMangaById(m.idMal);
+        if(j){
+          if(!r.extra.total && j.chapters) r.extra.total = j.chapters;
+          if(!r.extra.volumesTotal && j.volumes) r.extra.volumesTotal = j.volumes;
+        }
+      }catch(e){ /* Jikan fora do ar ou no limite: segue só com a AniList */ }
+    }
+    return r;
   }
 
   // Descobre de qual fonte/ID a obra veio, pelo link de referência salvo
@@ -3487,18 +3692,17 @@
     var key;
     if(src.kind === 'tmdb-movie' || src.kind === 'tmdb-tv'){
       key = getTmdbKey();
-      if(!key) return { skip: 'sem chave TMDB neste aparelho' };
+      if(!key) return { skip: 'sem chave TMDB (cadastre em ⚙ Configurações de APIs)' };
       return { r: src.kind === 'tmdb-movie' ? await tmdbMovieById(src.id, key) : await tmdbTvById(src.id, key) };
     }
     if(src.kind === 'rawg'){
       key = getRawgKey();
-      if(!key) return { skip: 'sem chave RAWG neste aparelho' };
+      if(!key) return { skip: 'sem chave RAWG (cadastre em ⚙ Configurações de APIs)' };
       return { r: await rawgById(src.slug, key) };
     }
     if(src.kind === 'tvmaze') return { r: await tvmazeById(src.id) };
     if(src.kind === 'anilist') return { r: await anilistById(src.id, src.type) };
     if(src.kind === 'openlibrary'){
-      await paceKind('openlibrary');
       return { r: await enrichLivro({ workKey: src.workKey, title: item.title, extra: { total: null, communityRating: null } }) };
     }
     return { notfound: 'fonte desconhecida' };
@@ -3541,7 +3745,7 @@
     var tk, rk;
     if(cat === 'filme'){
       tk = getTmdbKey();
-      if(!tk) return { skip: 'sem chave TMDB neste aparelho' };
+      if(!tk) return { skip: 'sem chave TMDB (cadastre em ⚙ Configurações de APIs)' };
       await paceKind('tmdb');
       results = await fetchTMDB(q, tk);
     } else if(cat === 'serie'){
@@ -3557,7 +3761,7 @@
       results = await fetchOpenLibrary(q);
     } else if(cat === 'jogo'){
       rk = getRawgKey();
-      if(!rk) return { skip: 'sem chave RAWG neste aparelho' };
+      if(!rk) return { skip: 'sem chave RAWG (cadastre em ⚙ Configurações de APIs)' };
       await paceKind('rawg');
       results = await fetchRawg(q, rk);
     } else {
@@ -3565,7 +3769,15 @@
     }
 
     var match = pickMatch(results, item);
-    if(!match) return { notfound: 'não achei um título igual na fonte — use Editar > Buscar pra vincular' };
+    if(!match){
+      if(cat === 'livro'){
+        // fora do Open Library: tenta só o Google Books (título igual)
+        var gOnly = await enrichLivro({ title: item.title, extra: {} });
+        var gx = gOnly.extra || {};
+        if(gx.sinopse || gx.total || (gx.genres && gx.genres.length) || gOnly.cover || gx.communityRating != null) return { r: gOnly };
+      }
+      return { notfound: 'não achei um título igual na fonte — use Editar > Buscar pra vincular' };
+    }
 
     // fontes com endpoint de detalhe: busca por id (traz mais dados que a busca)
     if(match.source === 'tmdb') return fetchBySource({ kind: 'tmdb-movie', id: match.id }, item);
@@ -3573,7 +3785,8 @@
     if(cat === 'serie') return fetchBySource({ kind: 'tvmaze', id: match.id }, item);
     if(cat === 'jogo') return fetchBySource({ kind: 'rawg', slug: match.id }, item);
     if(cat === 'livro') return { r: await enrichLivro(match) };
-    return { r: match }; // AniList já trouxe tudo na busca
+    if(cat === 'anime' || cat === 'manga') return fetchBySource({ kind: 'anilist', type: type, id: match.id }, item);
+    return { r: match };
   }
 
   async function resolveItem(item){
@@ -3683,7 +3896,7 @@
 
     refreshState.running = true;
     refreshState.cancel = false;
-    var report = { total: targets.length, done: 0, updated: [], unchanged: 0, notfound: [], skipped: {}, errors: [] };
+    var report = { total: targets.length, done: 0, updated: [], unchanged: 0, notfound: [], skipped: {}, errors: [], missing: [] };
     var original = btn.textContent;
 
     try{
@@ -3709,6 +3922,7 @@
     } finally {
       refreshState.running = false;
       btn.textContent = original;
+      report.missing = collectMissing(targets.slice(0, report.done));
       saveConsumo(consumoItems);
       renderConsumo();
       showRefreshReport(report, refreshState.cancel);
@@ -3716,12 +3930,46 @@
     }
   }
 
+  // O que ainda está vazio depois do refresh (só o que a fonte da categoria costuma fornecer)
+  function missingFields(item){
+    var cat = item.category, out = [];
+    var days = item.releaseDate ? daysUntil(item.releaseDate) : null;
+    var unreleased = days !== null && days > 0;
+    var ongoing = item.releaseStatus === 'ongoing';
+    if(!item.cover) out.push('capa');
+    if(!item.sinopse) out.push('sinopse');
+    if(!item.genres || !item.genres.length) out.push('gêneros');
+    if(!item.year) out.push('ano');
+    if(item.communityRating == null && !unreleased) out.push('nota da comunidade');
+    if(cat === 'serie' || cat === 'anime'){
+      if(!item.progressTotal && !unreleased) out.push('total de episódios');
+      if(!item.duration) out.push('duração do episódio');
+    } else if(cat === 'filme'){
+      if(!item.progressTotal && !unreleased) out.push('duração');
+    } else if(cat === 'livro'){
+      if(!item.progressTotal) out.push('páginas');
+    } else if(cat === 'manga'){
+      if(!item.progressTotal && !ongoing) out.push('capítulos');
+      if(!item.volumesTotal && !ongoing) out.push('volumes');
+    }
+    return out;
+  }
+  function collectMissing(list){
+    var out = [];
+    list.forEach(function(it){
+      var f = missingFields(it);
+      if(f.length) out.push({ title: it.title, fields: f });
+    });
+    return out;
+  }
+
   function showRefreshReport(rep, cancelled){
     var skippedCount = 0;
     Object.keys(rep.skipped).forEach(function(k){ skippedCount += rep.skipped[k].length; });
     var summary = rep.done + ' de ' + rep.total + ' obras verificadas · ' + rep.updated.length + ' atualizadas · ' +
       rep.unchanged + ' sem mudança · ' + rep.notfound.length + ' não encontradas · ' + skippedCount + ' puladas' +
-      (rep.errors.length ? ' · ' + rep.errors.length + ' com erro' : '');
+      (rep.errors.length ? ' · ' + rep.errors.length + ' com erro' : '') +
+      (rep.missing && rep.missing.length ? ' · ' + rep.missing.length + ' ainda com dados faltando' : '');
     document.getElementById('refreshSummary').textContent = (cancelled ? 'Interrompido. ' : '') + summary;
 
     var html = '';
@@ -3742,6 +3990,11 @@
     if(rep.errors.length){
       html += '<h3>Com erro (' + rep.errors.length + ') — tente de novo mais tarde</h3><ul>' + rep.errors.map(function(e){
         return '<li><strong>' + escapeHtml(e.title) + '</strong> — ' + escapeHtml(e.msg) + '</li>';
+      }).join('') + '</ul>';
+    }
+    if(rep.missing && rep.missing.length){
+      html += '<h3>Ainda sem dados (' + rep.missing.length + ')</h3><ul>' + rep.missing.map(function(m){
+        return '<li><strong>' + escapeHtml(m.title) + '</strong> — falta: ' + escapeHtml(m.fields.join(', ')) + '</li>';
       }).join('') + '</ul>';
     }
     if(!html) html = '<p>Tudo já estava em dia. 👌</p>';
@@ -3872,6 +4125,7 @@
   }
 
   function initAppData(){
+    pullKeysRemote();
     Promise.all([loadConsumo(), loadGerais()]).then(function(results){
       consumoItems = results[0];
       geraisItems = results[1];
