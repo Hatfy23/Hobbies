@@ -729,6 +729,7 @@
     background: #fbf6e8;
   }
   .item-form textarea{ min-height: 60px; resize: vertical; }
+  [hidden]{ display: none !important; } /* .form-row{display:flex} anulava o atributo hidden (capítulo/volume apareciam em filmes) */
   .form-row{ display: flex; gap: 10px; }
   .form-row > div{ flex: 1; }
   .cover-preview{ width: 60px; height: 84px; object-fit: cover; border-radius: 3px; border: 1px solid var(--parchment-shadow); }
@@ -1057,6 +1058,7 @@
             <option value="outro">Outro</option>
           </select>
         </div>
+      </div>
 
       <div class="form-row">
         <div>
@@ -1070,7 +1072,6 @@
         </div>
       </div>
       <div id="aliasChips" class="alias-chips" hidden></div>
-      </div>
 
       <div class="form-row">
         <div>
@@ -2664,10 +2665,14 @@
     var chaptersCurrent = intOrNull(document.getElementById('fChaptersCurrent').value);
     var volumesCurrent = intOrNull(document.getElementById('fVolumesCurrent').value);
     var volumesTotal = intOrNull(document.getElementById('fVolumesTotal').value);
+    // limpa o que não se aplica à categoria (ex: obra que mudou de Livro pra Filme não carrega capítulos/volumes antigos)
+    var catCfg = CATEGORIES[category] || CATEGORIES.outro;
+    if(!catCfg.showChapters){ chaptersTotal = null; chaptersCurrent = null; }
+    if(!catCfg.showVolumes){ volumesTotal = null; volumesCurrent = null; }
     var genres = parseGenres(document.getElementById('fGenres').value);
     var rewatching = document.getElementById('fRewatching').checked;
     var rewatchCount = intOrNull(document.getElementById('fRewatchCount').value) || 0;
-    var releaseStatus = document.getElementById('fReleaseStatus').value || null;
+    var releaseStatus = (CATEGORIES[category] || {}).showReleaseFlag ? (document.getElementById('fReleaseStatus').value || null) : null;
     var yearRaw = document.getElementById('fYear').value;
     var year = yearRaw ? parseInt(yearRaw, 10) : null;
     var refLink = document.getElementById('fRefLink').value.trim();
@@ -3351,8 +3356,8 @@
     return {
       id: m.id,
       source: 'tmdb',
-      title: m.title,
-      altTitles: (m.original_title && m.original_title !== m.title) ? [m.original_title] : [],
+      title: m.original_language === 'pt' && m.original_title ? m.original_title : m.title,
+      altTitles: m.original_language === 'pt' ? ((m.title && m.title !== m.original_title) ? [m.title] : []) : ((m.original_title && m.original_title !== m.title) ? [m.original_title] : []),
       cover: m.poster_path ? 'https://image.tmdb.org/t/p/w342' + m.poster_path : '',
       subtitle: m.release_date ? m.release_date.slice(0,4) : '',
       extra: {
@@ -3460,8 +3465,8 @@
     return {
       id: s.id,
       source: 'tmdb-tv',
-      title: s.name,
-      altTitles: (s.original_name && s.original_name !== s.name) ? [s.original_name] : [],
+      title: s.original_language === 'pt' && s.original_name ? s.original_name : s.name,
+      altTitles: s.original_language === 'pt' ? ((s.name && s.name !== s.original_name) ? [s.name] : []) : ((s.original_name && s.original_name !== s.name) ? [s.original_name] : []),
       cover: s.poster_path ? 'https://image.tmdb.org/t/p/w342' + s.poster_path : '',
       subtitle: s.first_air_date ? s.first_air_date.slice(0,4) : '',
       extra: {
@@ -3905,12 +3910,29 @@
   function tmdbRating(v){ return v ? Math.round(v * 10) / 10 : null; }
 
   // TMDB devolve sinopse vazia quando não há tradução pt-BR: cai pro inglês
-  async function tmdbOverview(kind, id, key, current){
-    if(current) return current;
-    try{
-      var en = await rjson('https://api.themoviedb.org/3/' + kind + '/' + id + '?api_key=' + encodeURIComponent(key) + '&language=en-US');
-      return en.overview || '';
-    }catch(e){ return ''; }
+  // TMDB: título e sinopse em INGLÊS. Português só se a obra for original em português
+  // (ex: filme brasileiro) ou se não existir sinopse em inglês. Também devolve os títulos em
+  // português, pra o "Atualizar dados" reconhecer (e trocar) títulos que você salvou traduzidos.
+  function tmdbPick(d, kind){
+    var isTv = kind === 'tv';
+    var enTitle = isTv ? d.name : d.title;
+    var origTitle = isTv ? d.original_name : d.original_title;
+    var tr = (d.translations && d.translations.translations) || [];
+    var pts = tr.filter(function(t){ return t.iso_639_1 === 'pt' && t.iso_3166_1 === 'BR'; })
+      .concat(tr.filter(function(t){ return t.iso_639_1 === 'pt' && t.iso_3166_1 !== 'BR'; }));
+    var ptTitles = [], ptOverview = '';
+    pts.forEach(function(t){
+      var tt = t.data && (t.data.title || t.data.name);
+      if(tt && ptTitles.indexOf(tt) === -1) ptTitles.push(tt);
+      if(!ptOverview && t.data && t.data.overview) ptOverview = t.data.overview;
+    });
+    var native = d.original_language === 'pt';
+    return {
+      title: native ? (origTitle || enTitle) : enTitle,
+      overview: native ? (ptOverview || d.overview || '') : (d.overview || ptOverview || ''),
+      ptTitles: ptTitles,
+      altTitles: (origTitle && origTitle !== (native ? (origTitle || enTitle) : enTitle)) ? [origTitle] : (native && enTitle && enTitle !== origTitle ? [enTitle] : [])
+    };
   }
 
   // Série sem episode_run_time no TMDB: usa a duração do último (ou próximo) episódio
@@ -4010,11 +4032,12 @@
 
   async function tmdbMovieById(id, key){
     await paceKind('tmdb');
-    var d = await rjson('https://api.themoviedb.org/3/movie/' + id + '?api_key=' + encodeURIComponent(key) + '&language=pt-BR');
-    var overview = await tmdbOverview('movie', id, key, d.overview);
+    var d = await rjson('https://api.themoviedb.org/3/movie/' + id + '?api_key=' + encodeURIComponent(key) + '&language=en-US&append_to_response=translations');
+    var pick = tmdbPick(d, 'movie');
     var saga = await tmdbSagaName(d, key);
     return {
-      title: d.title,
+      title: pick.title,
+      altTitles: pick.altTitles,
       cover: d.poster_path ? 'https://image.tmdb.org/t/p/w342' + d.poster_path : '',
       extra: {
         communityRating: tmdbRating(d.vote_average),
@@ -4024,17 +4047,19 @@
         genres: tmdbGenres((d.genres || []).map(function(x){ return x.id; })),
         releaseDate: d.release_date || '',
         saga: saga,
-        sinopse: overview
+        ptTitles: pick.ptTitles,
+        sinopse: pick.overview
       }
     };
   }
 
   async function tmdbTvById(id, key){
     await paceKind('tmdb');
-    var d = await rjson('https://api.themoviedb.org/3/tv/' + id + '?api_key=' + encodeURIComponent(key) + '&language=pt-BR');
-    var overview = await tmdbOverview('tv', id, key, d.overview);
+    var d = await rjson('https://api.themoviedb.org/3/tv/' + id + '?api_key=' + encodeURIComponent(key) + '&language=en-US&append_to_response=translations');
+    var pick = tmdbPick(d, 'tv');
     return {
-      title: d.name,
+      title: pick.title,
+      altTitles: pick.altTitles,
       cover: d.poster_path ? 'https://image.tmdb.org/t/p/w342' + d.poster_path : '',
       extra: {
         communityRating: tmdbRating(d.vote_average),
@@ -4045,7 +4070,8 @@
         refLink: 'https://www.themoviedb.org/tv/' + d.id,
         genres: tmdbGenres((d.genres || []).map(function(x){ return x.id; })),
         releaseDate: d.first_air_date || '',
-        sinopse: overview
+        ptTitles: pick.ptTitles,
+        sinopse: pick.overview
       }
     };
   }
@@ -4263,6 +4289,18 @@
     var cat = CATEGORIES[item.category] || CATEGORIES.outro;
     var changes = [];
 
+    // título: troca pelo nome em inglês SÓ se o atual for a tradução em português do TMDB
+    // (nomes que você escolheu em outro idioma, ou romaji de anime, não são mexidos). O antigo vira alias.
+    if(r.title && ex.ptTitles && ex.ptTitles.length && normTitle(r.title) && normTitle(r.title) !== normTitle(item.title) &&
+       ex.ptTitles.some(function(t){ return normTitle(t) === normTitle(item.title); })){
+      var oldTitle = item.title;
+      item.aliases = parseAliases((item.aliases || []).concat([oldTitle]).join(';'), r.title);
+      item.title = r.title;
+      changes.push('título "' + oldTitle + '" → "' + r.title + '"');
+    }
+    if((!item.aliases || !item.aliases.length) && r.altTitles && r.altTitles.length){
+      item.aliases = aliasesFromResult(r);
+    }
     if(ex.communityRating != null && (item.communityRating == null || Math.abs(item.communityRating - ex.communityRating) >= 0.05)){
       changes.push('nota ' + (item.communityRating == null ? '—' : item.communityRating.toFixed(1)) + ' → ' + ex.communityRating.toFixed(1));
       item.communityRating = ex.communityRating;
@@ -4342,7 +4380,7 @@
     if(targets.length === 0){ alert('Não há obras com fonte automática pra atualizar.'); return; }
     var okGo = confirm(
       'Buscar dados atualizados na web para ' + targets.length + ' obras?\n\n' +
-      'ATUALIZO: nota da comunidade, sinopse, total de episódios/capítulos, data de lançamento e situação (em lançamento/finalizada).\n\n' +
+      'ATUALIZO: título (de português pra inglês), nota da comunidade, sinopse (em inglês), total de episódios/capítulos, data de lançamento e situação (em lançamento/finalizada).\n\n' +
       'NÃO MEXO em: seu progresso, status, sua nota, anotações e ordem.\n\n' +
       'Pode levar alguns minutos, dependendo da quantidade.');
     if(!okGo) return;
