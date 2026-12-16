@@ -255,6 +255,11 @@
   }
 
   .col-num{ text-align: center; width: 56px; }
+  .obras-table tbody tr{ -webkit-touch-callout: none; }
+  .obras-table tbody tr.dragging{ opacity: 0.55; outline: 2px dashed #b8922e; }
+  .obras-table tbody tr.drop-before{ box-shadow: 0 -4px 0 0 #b8922e; }
+  .obras-table tbody tr.drop-after{ box-shadow: 0 4px 0 0 #b8922e; }
+  body.is-dragging{ user-select: none; -webkit-user-select: none; cursor: grabbing; }
   .num-wrap{ display: flex; align-items: center; justify-content: center; gap: 6px; }
   .num-value{ font-family: 'Cinzel', monospace; font-weight: bold; font-size: 18px; min-width: 20px; text-align: center; }
   .num-input{
@@ -718,6 +723,15 @@
 
   .item-form{ display: none; flex-direction: column; gap: 10px; margin-top: 6px; }
   .item-form.active{ display: flex; }
+  .fsec-tabs{ display: flex; gap: 4px; border-bottom: 1px solid var(--parchment-shadow); }
+  .fsec-tab{
+    font-family: 'Cinzel', monospace; font-size: 13px; letter-spacing: 0.5px; cursor: pointer;
+    padding: 7px 14px; margin-bottom: -1px; background: none; color: var(--ink-soft);
+    border: 1px solid transparent; border-bottom: none; border-radius: 4px 4px 0 0;
+  }
+  .fsec-tab.active{ background: #fbf6e8; border-color: var(--parchment-shadow); font-weight: bold; }
+  .fsec{ display: none; }
+  .fsec.active{ display: flex; flex-direction: column; gap: 10px; }
   .item-form label{ font-size: 13px; font-family: 'Cinzel', monospace; color: var(--ink-soft); }
   .item-form input[type="text"], .item-form input[type="number"], .item-form input[type="url"], .item-form input[type="date"], .item-form input[type="email"], .item-form input[type="password"], .item-form select, .item-form textarea{
     width: 100%;
@@ -1041,6 +1055,12 @@
 
     <form id="formConsumo" class="item-form active">
       <input type="hidden" id="fItemId">
+      <div class="fsec-tabs" role="tablist">
+        <button type="button" class="fsec-tab active" data-fsec="geral">Geral</button>
+        <button type="button" class="fsec-tab" data-fsec="progresso">Progresso</button>
+        <button type="button" class="fsec-tab" data-fsec="detalhes">Detalhes</button>
+      </div>
+      <div class="fsec active" data-fsec="geral">
       <div class="form-row">
         <div>
           <label>Título</label>
@@ -1101,47 +1121,8 @@
         </div>
       </div>
 
-      <div class="form-row">
-        <div>
-          <label>Comecei em</label>
-          <input type="date" id="fStartedAt">
-        </div>
-        <div>
-          <label>Terminei em</label>
-          <input type="date" id="fFinishedAt">
-        </div>
       </div>
-      <p class="search-status" style="margin: -4px 0 6px;">Registra sozinho ao mudar o status (da primeira vez que você fez a obra). Pra obras antigas, preencha à mão.</p>
-
-      <div class="form-row">
-        <div>
-          <label>Nota da comunidade (0–10)</label>
-          <input type="number" id="fCommunityRating" min="0" max="10" step="0.1" placeholder="ex: 8.2">
-        </div>
-        <div id="fDurationWrap">
-          <label id="fDurationLabel">Duração média por episódio (min)</label>
-          <input type="text" id="fDuration" placeholder="ex: 24 min/episódio">
-        </div>
-      </div>
-      <p class="search-status" id="communityNote" style="margin: -4px 0 2px;"></p>
-
-      <div class="form-row">
-        <div>
-          <label>Ano</label>
-          <input type="number" id="fYear" placeholder="ex: 2023">
-        </div>
-        <div>
-          <label>Data de lançamento (opcional)</label>
-          <input type="date" id="fReleaseDate">
-        </div>
-      </div>
-      <p class="search-status" style="margin: -4px 0 6px;">Se a data ainda for futura, a obra ganha um countdown e entra no aviso da Wishlist.</p>
-
-      <div>
-        <label>Link de referência (opcional)</label>
-        <input type="url" id="fRefLink" placeholder="https://...">
-      </div>
-
+      <div class="fsec" data-fsec="progresso">
       <div class="form-row">
         <div>
           <label id="fProgressCurrentLabel">Progresso atual</label>
@@ -1188,6 +1169,54 @@
         </div>
       </div>
 
+      <div class="form-row">
+        <div>
+          <label>Comecei em</label>
+          <input type="date" id="fStartedAt">
+        </div>
+        <div>
+          <label>Terminei em</label>
+          <input type="date" id="fFinishedAt">
+        </div>
+      </div>
+      <p class="search-status" style="margin: -4px 0 6px;">Registra sozinho ao mudar o status (da primeira vez que você fez a obra). Pra obras antigas, preencha à mão.</p>
+
+      <div>
+        <label>Anotações</label>
+        <textarea id="fNotes" placeholder="Onde parei, impressões, recomendação de quem..."></textarea>
+      </div>
+
+      </div>
+      <div class="fsec" data-fsec="detalhes">
+      <div class="form-row">
+        <div>
+          <label>Nota da comunidade (0–10)</label>
+          <input type="number" id="fCommunityRating" min="0" max="10" step="0.1" placeholder="ex: 8.2">
+        </div>
+        <div id="fDurationWrap">
+          <label id="fDurationLabel">Duração média por episódio (min)</label>
+          <input type="text" id="fDuration" placeholder="ex: 24 min/episódio">
+        </div>
+      </div>
+      <p class="search-status" id="communityNote" style="margin: -4px 0 2px;"></p>
+
+      <div class="form-row">
+        <div>
+          <label>Ano</label>
+          <input type="number" id="fYear" placeholder="ex: 2023">
+        </div>
+        <div>
+          <label>Data de lançamento (opcional)</label>
+          <input type="date" id="fReleaseDate">
+        </div>
+      </div>
+      <p class="search-status" style="margin: -4px 0 6px;">Se a data ainda for futura, a obra ganha um countdown e entra no aviso da Wishlist.</p>
+
+      <div>
+        <label>Link de referência (opcional)</label>
+        <input type="url" id="fRefLink" placeholder="https://...">
+      </div>
+
       <div>
         <label>Gêneros (opcional, separados por vírgula)</label>
         <input type="text" id="fGenres" placeholder="ex: Comédia, Romance">
@@ -1198,9 +1227,6 @@
         <textarea id="fSinopse" placeholder="Preenche automático na busca, ou cola a sua"></textarea>
       </div>
 
-      <div>
-        <label>Anotações</label>
-        <textarea id="fNotes" placeholder="Onde parei, impressões, recomendação de quem..."></textarea>
       </div>
 
       <div class="form-actions">
@@ -2021,8 +2047,8 @@
       }
 
       var numControls =
-        '<div class="num-wrap">' +
-          '<input type="number" class="num-input" data-id="' + item.id + '" value="' + (idx + 1) + '" min="1" max="' + list.length + '">' +
+        '<div class="num-wrap" title="Posição fixa na seção. Segure a linha e arraste pra reordenar.">' +
+          '<input type="number" class="num-input" data-id="' + item.id + '" value="' + ((renderConsumo._rank || {})[item.id] || (idx + 1)) + '" min="1" max="' + ((renderConsumo._total || {})[item.status] || list.length) + '">' +
           '<div class="num-arrows">' +
             '<button data-act="up" data-id="' + item.id + '" type="button" title="Subir na sequência"' + (idx === 0 ? ' disabled' : '') + '>▲</button>' +
             '<button data-act="down" data-id="' + item.id + '" type="button" title="Descer na sequência"' + (idx === list.length - 1 ? ' disabled' : '') + '>▼</button>' +
@@ -2030,7 +2056,7 @@
         '</div>';
 
       return (
-        '<tr>' +
+        '<tr data-id="' + item.id + '">' +
           '<td class="col-num" data-label="Ordem">' + numControls + '</td>' +
           '<td class="col-cover" data-label="Capa">' + coverHtml + '</td>' +
           '<td class="col-title" data-label="Obra"><div class="t-title' + (isDetailClickable(item) ? ' has-sinopse' : '') + '"' + (isDetailClickable(item) ? ' data-act="synopsis" data-id="' + item.id + '" title="Ver detalhes"' : '') + '>' + escapeHtml(item.title) + (item.year ? ' <span class="t-year">(' + item.year + ')</span>' : '') + (isDetailClickable(item) ? ' <span class="t-synopsis-toggle">ⓘ</span>' : '') + '</div>' +
@@ -2083,6 +2109,13 @@
     emptyMsg.hidden = true;
 
     renderConsumo._visibleOrderByStatus = {};
+    // número da ordem = posição real na seção inteira (não muda com filtro/busca)
+    renderConsumo._rank = {}; renderConsumo._total = {};
+    SECTION_ORDER.forEach(function(st){
+      var rk = statusRanking(st);
+      renderConsumo._total[st] = rk.length;
+      rk.forEach(function(it, i){ renderConsumo._rank[it.id] = i + 1; });
+    });
 
     container.innerHTML = SECTION_ORDER.map(function(status){
       var list = sortItems(filtered.filter(function(i){ return i.status === status; }));
@@ -2212,6 +2245,25 @@
     }
   });
 
+  // Ranking real da seção (todas as obras do status, independente de filtro), estável mesmo com empates
+  function statusRanking(status){
+    return consumoItems.filter(function(i){ return i.status === status; }).sort(function(a, b){
+      return (a.order || 0) - (b.order || 0) || (a.addedAt || 0) - (b.addedAt || 0) || String(a.id).localeCompare(String(b.id));
+    });
+  }
+  function normalizeOrder(status){
+    var rk = statusRanking(status);
+    rk.forEach(function(it, i){ it.order = i + 1; });
+    return rk;
+  }
+  function commitOrder(){
+    saveConsumo(consumoItems);
+    currentSort = 'ordem';
+    document.getElementById('sortSelect').value = 'ordem';
+    renderConsumo();
+  }
+
+  // setas ▲▼: trocam com o vizinho VISÍVEL (com filtro ativo, o vizinho da lista filtrada)
   function moveInQueue(item, dir){
     var visibleIds = (renderConsumo._visibleOrderByStatus || {})[item.status] || [];
     var idx = visibleIds.indexOf(item.id);
@@ -2219,32 +2271,112 @@
     if(idx === -1 || swapIdx < 0 || swapIdx >= visibleIds.length) return;
     var otherItem = consumoItems.find(function(i){ return i.id === visibleIds[swapIdx]; });
     if(!otherItem) return;
-    var tmp = item.order || 0;
-    item.order = otherItem.order || 0;
+    normalizeOrder(item.status);
+    var tmp = item.order;
+    item.order = otherItem.order;
     otherItem.order = tmp;
-    saveConsumo(consumoItems);
-    currentSort = 'ordem';
-    document.getElementById('sortSelect').value = 'ordem';
-    renderConsumo();
+    commitOrder();
   }
 
+  // campo numérico: vai pra posição N da seção inteira
   function moveToPosition(item, targetPos){
-    var visibleIds = ((renderConsumo._visibleOrderByStatus || {})[item.status] || []).slice();
-    var idx = visibleIds.indexOf(item.id);
+    var rk = statusRanking(item.status);
+    var idx = rk.indexOf(item);
     if(idx === -1) return;
-    var targetIdx = Math.max(0, Math.min(visibleIds.length - 1, Math.round(targetPos) - 1));
+    var targetIdx = Math.max(0, Math.min(rk.length - 1, Math.round(targetPos) - 1));
     if(targetIdx === idx){ renderConsumo(); return; }
-    visibleIds.splice(idx, 1);
-    visibleIds.splice(targetIdx, 0, item.id);
-    visibleIds.forEach(function(id, i){
-      var it = consumoItems.find(function(x){ return x.id === id; });
-      if(it) it.order = i + 1;
-    });
-    saveConsumo(consumoItems);
-    currentSort = 'ordem';
-    document.getElementById('sortSelect').value = 'ordem';
-    renderConsumo();
+    rk.splice(idx, 1);
+    rk.splice(targetIdx, 0, item);
+    rk.forEach(function(it, i){ it.order = i + 1; });
+    commitOrder();
   }
+
+  // arrastar: solta ao lado de outra obra (mesmo com filtro, as demais mantêm a posição relativa)
+  function dropReorder(dragId, targetId, after){
+    var item = consumoItems.find(function(i){ return i.id === dragId; });
+    var target = consumoItems.find(function(i){ return i.id === targetId; });
+    if(!item || !target || item.status !== target.status) return;
+    if(currentSort === 'ordem' && currentSortDir === -1) after = !after; // lista invertida na tela
+    var rk = statusRanking(item.status).filter(function(x){ return x.id !== dragId; });
+    var ti = rk.findIndex(function(x){ return x.id === targetId; });
+    if(ti === -1) return;
+    rk.splice(ti + (after ? 1 : 0), 0, item);
+    rk.forEach(function(it, i){ it.order = i + 1; });
+    commitOrder();
+  }
+
+  // ----- segurar ~0,4s numa linha e arrastar (toque ou mouse) -----
+  var drag = { timer: null, row: null, startX: 0, startY: 0, x: 0, y: 0, active: false, targetRow: null, after: false, raf: null };
+  var LONG_PRESS_MS = 400;
+
+  function clearDropMarks(){
+    consumoSectionsEl.querySelectorAll('.drop-before, .drop-after').forEach(function(el){ el.classList.remove('drop-before', 'drop-after'); });
+  }
+  function cancelDrag(){
+    clearTimeout(drag.timer);
+    cancelAnimationFrame(drag.raf);
+    if(drag.row) drag.row.classList.remove('dragging');
+    clearDropMarks();
+    document.body.classList.remove('is-dragging');
+    drag.active = false; drag.row = null; drag.targetRow = null;
+  }
+  function updateDropTarget(){
+    clearDropMarks();
+    drag.targetRow = null;
+    var el = document.elementFromPoint(drag.x, drag.y);
+    var tr = el && el.closest ? el.closest('tbody tr[data-id]') : null;
+    if(!tr || tr === drag.row || tr.closest('details') !== drag.row.closest('details')) return;
+    var rect = tr.getBoundingClientRect();
+    drag.after = drag.y > rect.top + rect.height / 2;
+    drag.targetRow = tr;
+    tr.classList.add(drag.after ? 'drop-after' : 'drop-before');
+  }
+  function autoScrollLoop(){
+    if(!drag.active) return;
+    var edge = 70, h = window.innerHeight;
+    if(drag.y < edge){ window.scrollBy(0, -Math.ceil((edge - drag.y) / 5)); updateDropTarget(); }
+    else if(drag.y > h - edge){ window.scrollBy(0, Math.ceil((drag.y - (h - edge)) / 5)); updateDropTarget(); }
+    drag.raf = requestAnimationFrame(autoScrollLoop);
+  }
+  function startDrag(){
+    if(!drag.row) return;
+    drag.active = true;
+    drag.row.classList.add('dragging');
+    document.body.classList.add('is-dragging');
+    if(navigator.vibrate){ try{ navigator.vibrate(15); }catch(err){} }
+    autoScrollLoop();
+  }
+
+  consumoSectionsEl.addEventListener('pointerdown', function(e){
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    if(e.target.closest('button, input, select, textarea, a, label, [data-act], [data-id]:not(tr)')) return;
+    var row = e.target.closest('tbody tr[data-id]');
+    if(!row) return;
+    cancelDrag();
+    drag.row = row; drag.startX = drag.x = e.clientX; drag.startY = drag.y = e.clientY;
+    drag.timer = setTimeout(startDrag, LONG_PRESS_MS);
+  });
+  document.addEventListener('pointermove', function(e){
+    if(!drag.row) return;
+    drag.x = e.clientX; drag.y = e.clientY;
+    if(!drag.active){
+      // mexeu antes de completar o "segurar": é rolagem, não arraste
+      if(Math.abs(drag.x - drag.startX) > 8 || Math.abs(drag.y - drag.startY) > 8) cancelDrag();
+      return;
+    }
+    if(e.cancelable) e.preventDefault();
+    updateDropTarget();
+  }, { passive: false });
+  document.addEventListener('touchmove', function(e){ if(drag.active && e.cancelable) e.preventDefault(); }, { passive: false });
+  document.addEventListener('pointerup', function(){
+    var wasActive = drag.active;
+    var dragId = drag.row && drag.row.getAttribute('data-id');
+    var tgt = drag.targetRow, after = drag.after;
+    cancelDrag();
+    if(wasActive && dragId && tgt) dropReorder(dragId, tgt.getAttribute('data-id'), after);
+  });
+  document.addEventListener('pointercancel', cancelDrag);
+  consumoSectionsEl.addEventListener('contextmenu', function(e){ if(drag.row) e.preventDefault(); });
 
   consumoSectionsEl.addEventListener('change', function(e){
     var input = e.target.closest('.num-input');
@@ -2490,6 +2622,7 @@
 
   function resetConsumoForm(){
     formConsumo.reset();
+    showFormSection('geral');
     document.getElementById('fItemId').value = '';
     document.getElementById('fCoverPreview').hidden = true;
     document.getElementById('fCoverPreview').src = '';
@@ -2581,7 +2714,22 @@
     btn.addEventListener('click', function(){ switchModalTab(btn.getAttribute('data-mtab')); });
   });
 
+  function showFormSection(name){
+    document.querySelectorAll('#formConsumo .fsec-tab').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-fsec') === name); });
+    document.querySelectorAll('#formConsumo .fsec').forEach(function(d){ d.classList.toggle('active', d.getAttribute('data-fsec') === name); });
+  }
+  document.querySelector('#formConsumo .fsec-tabs').addEventListener('click', function(e){
+    var b = e.target.closest('.fsec-tab');
+    if(b) showFormSection(b.getAttribute('data-fsec'));
+  });
+  // validação nativa num campo de outra aba: abre a aba do campo com problema
+  formConsumo.addEventListener('invalid', function(e){
+    var sec = e.target.closest && e.target.closest('.fsec');
+    if(sec) showFormSection(sec.getAttribute('data-fsec'));
+  }, true);
+
   function switchModalTab(name){
+    if(name === 'manual') showFormSection('geral');
     document.querySelectorAll('#modalConsumo .modal-tab').forEach(function(b){
       b.classList.toggle('active', b.getAttribute('data-mtab') === name);
     });
