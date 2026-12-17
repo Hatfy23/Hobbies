@@ -713,6 +713,12 @@
     border: 1px solid var(--parchment-shadow); border-radius: 3px; background: #fffdf5;
   }
   .multi-bar input[type="text"]{ flex: 1; min-width: 120px; }
+  .saga-group{ border: 1px solid var(--parchment-shadow); border-radius: 4px; background: #fbf6e8; padding: 8px 10px; margin: 8px 0; }
+  .saga-group-head{ display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .saga-group-head input[type="text"]{ flex: 1; min-width: 0; font-family: 'Crimson Text', serif; font-size: 16px; padding: 4px 6px; border: 1px solid var(--parchment-shadow); border-radius: 3px; background: #fffdf5; }
+  .saga-group label.saga-member{ display: flex; align-items: center; gap: 6px; font-size: 14px; padding: 2px 0 2px 22px; cursor: pointer; }
+  .saga-group input[type="checkbox"]{ width: auto; margin: 0; }
+  .saga-hint{ font-size: 12px; font-style: italic; color: var(--ink-soft); }
   .alias-chips{ display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: -2px 0 6px; font-size: 12px; color: var(--ink-soft); }
   .alias-chips[hidden]{ display: none; }
   .alias-chip{
@@ -970,6 +976,7 @@
         <button class="cat-tab" data-cat="jogo">Jogos</button>
         <button class="cat-tab" data-cat="livro">Livros</button>
         <button class="cat-tab" data-cat="manga">Mangás</button>
+        <button class="cat-tab" data-cat="hq">HQs</button>
         <button class="cat-tab" data-cat="outro">Outro</button>
       </div>
 
@@ -979,6 +986,7 @@
 
       <div class="toolbar">
         <div><button type="button" class="btn-ghost" id="btnRefreshAll" title="Busca na web dados atualizados (nota, sinopse, episódios, lançamento) de todas as obras">🔄 Atualizar dados</button></div>
+        <div><button type="button" class="btn-ghost" id="btnSuggestSagas" title="Agrupa obras parecidas (temporadas, volumes, filmes de uma franquia) numa saga">🔗 Sugerir sagas</button></div>
         <div class="sort-controls">
           <select id="sagaFilter" hidden></select>
           <select id="genreFilter" hidden></select>
@@ -1031,6 +1039,7 @@
           <option value="filme">Filmes</option>
           <option value="livro">Livros</option>
           <option value="manga">Mangás</option>
+          <option value="hq">HQs</option>
           <option value="jogo">Jogos</option>
         </select>
         <input type="text" id="searchQuery" placeholder="Digite o nome da obra...">
@@ -1075,6 +1084,7 @@
             <option value="jogo">Jogos</option>
             <option value="livro">Livros</option>
             <option value="manga">Mangás</option>
+          <option value="hq">HQs</option>
             <option value="outro">Outro</option>
           </select>
         </div>
@@ -1368,6 +1378,20 @@
   </div>
 </div>
 
+<div id="modalSagas" class="modal-overlay" hidden>
+  <div class="modal">
+    <button class="modal-close" data-close type="button">&times;</button>
+    <h2>Sugestões de saga</h2>
+    <p class="finish-sub">Agrupei obras sem saga cujos títulos começam igual (temporadas, volumes, filmes de uma franquia, anime + mangá). Confira os nomes, desmarque o que não for da mesma saga e aplique.</p>
+    <div id="sagaSuggestList"></div>
+    <p class="finish-sub" id="sagaSuggestStatus"></p>
+    <div class="form-actions">
+      <button type="button" class="btn-cancel" data-close>Fechar</button>
+      <button type="button" class="btn-save" id="btnSagaApply">Aplicar selecionadas</button>
+    </div>
+  </div>
+</div>
+
 <div id="modalApis" class="modal-overlay" hidden>
   <div class="modal">
     <button class="modal-close" data-close type="button">&times;</button>
@@ -1422,6 +1446,7 @@
     jogo:   { label: 'Jogo', icon: '🎮', unit: 'hora', currentLabel: 'Horas jogadas', totalLabel: 'Horas pra zerar', showDuration: false, showHLTB: true },
     livro:  { label: 'Livro', icon: '📚', unit: 'página', currentLabel: 'Página atual', totalLabel: 'Total de páginas', showDuration: false, showChapters: true, showVolumes: true },
     manga:  { label: 'Mangá', icon: '📖', unit: 'capítulo', currentLabel: 'Capítulo atual', totalLabel: 'Total de capítulos', showDuration: false, showReleaseFlag: true, showVolumes: true },
+    hq:     { label: 'HQ', icon: '🦸', unit: 'página', currentLabel: 'Página atual', totalLabel: 'Total de páginas', showDuration: false, showVolumes: true },
     outro:  { label: 'Outro', icon: '✨', unit: 'unidade', currentLabel: 'Progresso atual', totalLabel: 'Total (se souber)', showDuration: true, durationLabel: 'Duração média' }
   };
 
@@ -1850,6 +1875,7 @@
     [/self-?help|autoajuda|desenvolvimento pessoal/, 'Autoajuda'],
     [/poetry|poesia|poems/, 'Poesia'],
     [/comic|graphic novel|quadrinhos/, 'Quadrinhos'],
+    [/superhero|super-hero|super hero|super-heroi/, 'Super-herói'],
     [/young adult|juvenile|jovem/, 'Jovem adulto'],
     [/drama/, 'Drama'],
     [/humor|comedy|comedia/, 'Comédia'],
@@ -1921,7 +1947,7 @@
     function f(label, cur, total){ return (!cur && !total) ? '' : label + ' ' + (cur || 0) + (total ? ' / ' + total : ''); }
     var out = [];
     if(item.category === 'livro') out.push(f('Cap.', item.chaptersCurrent, item.chaptersTotal));
-    if(item.category === 'livro' || item.category === 'manga') out.push(f('Vol.', item.volumesCurrent, item.volumesTotal));
+    if(item.category === 'livro' || item.category === 'hq' || item.category === 'manga') out.push(f('Vol.', item.volumesCurrent, item.volumesTotal));
     return out.filter(Boolean);
   }
   function isDetailClickable(item){ return !!(item.sinopse || secondaryParts(item).length); }
@@ -1988,7 +2014,7 @@
 
   // Terminei: se há totais de capítulos/volumes, os contadores também fecham
   function completeSecondary(item){
-    if(item.category !== 'livro' && item.category !== 'manga') return;
+    if(item.category !== 'livro' && item.category !== 'manga' && item.category !== 'hq') return;
     if(item.category === 'livro' && item.chaptersTotal) item.chaptersCurrent = item.chaptersTotal;
     if(item.volumesTotal) item.volumesCurrent = item.volumesTotal;
   }
@@ -3061,6 +3087,145 @@
   document.getElementById('fAliases').addEventListener('input', updateAliasChips);
   document.getElementById('fTitle').addEventListener('input', updateAliasChips);
 
+  // ---------- sagas: sugestão de nome e agrupamento do acervo ----------
+  var SAGA_STOP = { the:1, a:1, an:1, of:1, and:1, in:1, to:1, for:1, on:1, o:1, os:1, as:1, um:1, uma:1, de:1, da:1, do:1, das:1, dos:1, e:1, no:1, na:1, la:1, le:1, el:1 };
+
+  // "Attack on Titan Season 3 Part 2" -> "Attack on Titan"
+  function stripSeasonMarkers(title){
+    var t = String(title || '');
+    t = t.replace(/\s*\((?:TV|OVA|ONA|Movie|Filme|\d{4})\)\s*$/i, '');
+    t = t.replace(/\s*[:\-–—]?\s*(?:the\s+)?(?:final|last)\s+(?:season|chapters?)\b.*$/i, '');
+    t = t.replace(/\s*[:\-–—]?\s*\d+(?:st|nd|rd|th)\s+season\b.*$/i, '');
+    t = t.replace(/\s*[:\-–—]?\s*(?:season|temporada|part|parte|cour|saison)\s*\d+\b.*$/i, '');
+    return t.trim();
+  }
+  // Só sugere quando achou marcador de temporada/continuação (1ª temporada sozinha não vira saga)
+  function suggestSagaName(title, cat){
+    var base = stripSeasonMarkers(baseTitle(title));
+    if(cat === 'anime' || cat === 'manga'){
+      base = base.replace(/\s+(?:II|III|IV|V|VI|VII|VIII|IX|X)\s*$/, '').replace(/\s+[2-9]\s*$/, '');
+    }
+    base = base.replace(/[\s:\-–—]+$/, '');
+    return (base && base !== baseTitle(title) && normTitle(base).length >= 3) ? base : '';
+  }
+
+  function tokensWithPos(str){
+    var out = [], re = /[A-Za-z0-9\u00C0-\u024F]+/g, m;
+    while((m = re.exec(str))) out.push({ w: stripAccents(m[0].toLowerCase()), end: m.index + m[0].length });
+    return out;
+  }
+  function dropLeadingStop(tokens){
+    var i = 0;
+    while(i < tokens.length - 1 && SAGA_STOP[tokens[i].w]) i++;
+    return tokens.slice(i);
+  }
+
+  // Grupos: (1) obras sem saga que começam com o nome de uma saga que você já tem;
+  // (2) obras sem saga que compartilham o começo do título (mín. 2 palavras, ou título idêntico a 1 palavra)
+  function buildSagaSuggestions(){
+    var existing = {};
+    consumoItems.forEach(function(i){ if(i.saga && !existing[i.saga]) existing[i.saga] = dropLeadingStop(tokensWithPos(i.saga)).map(function(t){ return t.w; }); });
+    var pool = consumoItems.filter(function(i){ return !i.saga && i.category !== 'outro'; }).map(function(it){
+      var clean = stripSeasonMarkers(baseTitle(it.title));
+      if(it.category === 'anime' || it.category === 'manga') clean = suggestSagaName(it.title, it.category) || clean;
+      var all = tokensWithPos(clean);
+      return { item: it, clean: clean, tokens: dropLeadingStop(all) };
+    }).filter(function(x){ return x.tokens.length; });
+
+    var groups = [], rest = [];
+    var byExisting = {};
+    pool.forEach(function(x){
+      var best = null;
+      Object.keys(existing).forEach(function(name){
+        var st = existing[name];
+        if(!st.length || st.length > x.tokens.length) return;
+        for(var k = 0; k < st.length; k++){ if(x.tokens[k].w !== st[k]) return; }
+        if(!best || st.length > existing[best].length) best = name;
+      });
+      if(best){ (byExisting[best] = byExisting[best] || []).push(x.item); } else rest.push(x);
+    });
+    Object.keys(byExisting).forEach(function(name){ groups.push({ name: name, items: byExisting[name], existing: true }); });
+
+    var counts = {};
+    rest.forEach(function(x){
+      for(var k = 1; k <= x.tokens.length; k++){
+        var key = x.tokens.slice(0, k).map(function(t){ return t.w; }).join(' ');
+        (counts[key] = counts[key] || { k: k, xs: [] }).xs.push(x);
+      }
+    });
+    function validKey(key){
+      var g = counts[key];
+      if(!g || g.xs.length < 2) return false;
+      var ws = key.split(' ');
+      if(SAGA_STOP[ws[ws.length - 1]]) return false;
+      if(ws.length >= 2) return true;
+      return ws[0].length >= 3 && g.xs.some(function(x){ return x.tokens.length === 1; }); // "Naruto" + "Naruto Shippuden"
+    }
+    var byKey = {};
+    rest.forEach(function(x){
+      for(var k = 1; k <= x.tokens.length; k++){
+        var key = x.tokens.slice(0, k).map(function(t){ return t.w; }).join(' ');
+        if(validKey(key)){ (byKey[key] = byKey[key] || { k: k, xs: [] }).xs.push(x); return; }
+      }
+    });
+    Object.keys(byKey).forEach(function(key){
+      var g = byKey[key];
+      var first = g.xs.slice().sort(function(a, b){ return a.clean.length - b.clean.length; })[0];
+      var name = first.clean.slice(0, first.tokens[g.k - 1].end).replace(/[\s:\-–—]+$/, '');
+      groups.push({ name: name, items: g.xs.map(function(x){ return x.item; }), existing: false });
+    });
+    groups.sort(function(a, b){ return b.items.length - a.items.length || a.name.localeCompare(b.name, 'pt-BR'); });
+    return groups;
+  }
+
+  var sagaGroups = [];
+  var modalSagas = document.getElementById('modalSagas');
+  function openSagaSuggestions(){
+    sagaGroups = buildSagaSuggestions();
+    var list = document.getElementById('sagaSuggestList');
+    var st = document.getElementById('sagaSuggestStatus');
+    st.textContent = '';
+    list.innerHTML = sagaGroups.length ? sagaGroups.map(function(g, gi){
+      return '<div class="saga-group" data-gi="' + gi + '">' +
+        '<div class="saga-group-head"><input type="checkbox" class="saga-all" checked title="Marcar/desmarcar o grupo">' +
+        '<input type="text" class="saga-name" value="' + escapeHtml(g.name) + '">' +
+        '<span class="saga-hint">' + g.items.length + ' obras' + (g.existing ? ' · saga existente' : '') + '</span></div>' +
+        g.items.map(function(it, ii){
+          var c = CATEGORIES[it.category];
+          return '<label class="saga-member"><input type="checkbox" class="saga-item" data-ii="' + ii + '" checked> ' +
+            (c ? c.icon : '') + ' ' + escapeHtml(it.title) + '</label>';
+        }).join('') + '</div>';
+    }).join('') : '';
+    if(!sagaGroups.length) st.textContent = 'Não achei obras sem saga com títulos parecidos. Use o campo "Saga" na edição ou o botão 🔗 saga na busca.';
+    document.getElementById('btnSagaApply').hidden = !sagaGroups.length;
+    modalSagas.hidden = false;
+  }
+  modalSagas.addEventListener('click', function(e){
+    if(e.target.closest('[data-close]') || e.target === modalSagas){ modalSagas.hidden = true; return; }
+    if(e.target.classList.contains('saga-all')){
+      var boxes = e.target.closest('.saga-group').querySelectorAll('.saga-item');
+      Array.prototype.forEach.call(boxes, function(b){ b.checked = e.target.checked; });
+    }
+  });
+  document.getElementById('btnSagaApply').addEventListener('click', function(){
+    var applied = 0, groupsDone = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('#sagaSuggestList .saga-group'), function(el){
+      var g = sagaGroups[parseInt(el.getAttribute('data-gi'), 10)];
+      var name = el.querySelector('.saga-name').value.trim();
+      if(!g || !name) return;
+      var any = false;
+      Array.prototype.forEach.call(el.querySelectorAll('.saga-item:checked'), function(cb){
+        var it = g.items[parseInt(cb.getAttribute('data-ii'), 10)];
+        if(it && !it.saga){ it.saga = name; applied++; any = true; }
+      });
+      if(any) groupsDone++;
+    });
+    if(applied){ saveConsumo(consumoItems); renderConsumo(); }
+    modalSagas.hidden = true;
+    alert(applied ? '✓ Saga aplicada em ' + applied + ' obra' + (applied === 1 ? '' : 's') + ' (' + groupsDone + ' saga' + (groupsDone === 1 ? '' : 's') + ').' : 'Nada foi aplicado.');
+  });
+  document.getElementById('btnSuggestSagas').addEventListener('click', openSagaSuggestions);
+
   // ----- busca na web -----
   var searchState = { cat: null, results: [], sagaName: '', busy: false };
   var searchStatusEl = document.getElementById('searchStatus');
@@ -3164,7 +3329,7 @@
       rewatchCount: 0,
       startedAt: '',
       finishedAt: '',
-      saga: saga || ex.saga || '',
+      saga: saga || ex.saga || ((cat === 'anime' || cat === 'manga') ? suggestSagaName(r.title, cat) : ''),
       aliases: aliasesFromResult(r),
       releaseStatus: ex.releaseStatus || null,
       year: ex.year || null,
@@ -3246,7 +3411,7 @@
     multiSaga.value = '';
     updateMultiBar();
 
-    var searchFn = { serie: searchSerieUnified, filme: searchFilme, livro: searchOpenLibrary, manga: searchManga, anime: searchAnime, jogo: searchJogo }[cat];
+    var searchFn = { serie: searchSerieUnified, filme: searchFilme, livro: searchOpenLibrary, hq: searchHQ, manga: searchManga, anime: searchAnime, jogo: searchJogo }[cat];
     if(!searchFn){ searchStatusEl.textContent = 'Categoria sem busca automática — preencha na aba "manualmente".'; return; }
 
     searchFn(query).then(function(results){
@@ -3287,7 +3452,7 @@
     document.getElementById('fReleaseStatus').value = extra.releaseStatus || '';
     var noteEl = document.getElementById('communityNote');
     noteEl.textContent = extra.note || '';
-    document.getElementById('fSaga').value = extra.saga || searchState.sagaName || '';
+    document.getElementById('fSaga').value = extra.saga || searchState.sagaName || ((cat === 'anime' || cat === 'manga') ? suggestSagaName(r.title, cat) : '');
     document.getElementById('fAliases').value = aliasesFromResult(r).join('; ');
     updateAliasChips();
     updateProgressLabel();
@@ -3326,7 +3491,7 @@
         if(key) return mergeResult(r, await rawgById(r.id, key));
       } else if((cat === 'anime' || cat === 'manga') && r.id){
         return mergeResult(r, await anilistById(r.id, cat === 'anime' ? 'ANIME' : 'MANGA'));
-      } else if(cat === 'livro'){
+      } else if(cat === 'livro' || (cat === 'hq' && r.workKey)){
         return await enrichLivro(r);
       }
     }catch(e){ console.warn('enriquecimento falhou', e); }
@@ -3636,12 +3801,62 @@
       .then(function(data){ return (data.results || []).map(tmdbTvResult); });
   }
 
+  // ---- HQs: Open Library (assunto quadrinhos) + Google Books (cobre bem edições brasileiras) ----
+  function googleVolumeResult(v){
+    var i = v.volumeInfo || {};
+    if(!i.title) return null;
+    var author = (i.authors && i.authors[0]) || '';
+    var thumb = i.imageLinks && (i.imageLinks.thumbnail || i.imageLinks.smallThumbnail);
+    var year = (String(i.publishedDate || '').match(/\d{4}/) || [])[0];
+    return {
+      gId: v.id,
+      title: i.title + (author ? ' — ' + author : ''),
+      cover: thumb ? thumb.replace(/^http:/, 'https:') : '',
+      subtitle: [year, i.pageCount ? i.pageCount + ' pág.' : null, (i.language && i.language !== 'en') ? 'idioma: ' + i.language.toUpperCase() : null].filter(Boolean).join(' · '),
+      extra: {
+        total: i.pageCount || null,
+        communityRating: i.averageRating ? Math.round(i.averageRating * 2 * 10) / 10 : null,
+        year: year ? parseInt(year, 10) : null,
+        refLink: v.id ? 'https://books.google.com/books?id=' + v.id : '',
+        genres: bookGenres(i.categories || []),
+        sinopse: stripHtml(i.description || '')
+      }
+    };
+  }
+
+  function fetchGoogleComics(query){
+    return rjson('https://www.googleapis.com/books/v1/volumes?maxResults=15&printType=books&q=' + encodeURIComponent(query) + '+subject:comics')
+      .then(function(d){ return ((d && d.items) || []).map(googleVolumeResult).filter(Boolean); });
+  }
+
+  function fetchHQ(query){
+    return Promise.all([
+      fetchOpenLibrary(query, true).catch(function(){ return []; }),
+      fetchGoogleComics(query).catch(function(){ return []; })
+    ]).then(function(lists){
+      var seen = {}, out = [];
+      lists[0].concat(lists[1]).forEach(function(r){
+        var k = normTitle(baseTitle(r.title));
+        if(seen[k]) return;
+        seen[k] = true;
+        out.push(r);
+      });
+      return out;
+    });
+  }
+
+  function searchHQ(query){
+    return trySearchWithFallbacks(fetchHQ, query);
+  }
+
   function searchOpenLibrary(query){
     return trySearchWithFallbacks(fetchOpenLibrary, query);
   }
 
-  function fetchOpenLibrary(query){
-    var base = 'https://openlibrary.org/search.json?q=' + encodeURIComponent(query) + '&limit=12';
+  var OL_COMICS_FILTER = ' AND (subject:comics OR subject:"graphic novels" OR subject:"comic books")';
+
+  function fetchOpenLibrary(query, comicsOnly){
+    var base = 'https://openlibrary.org/search.json?q=' + encodeURIComponent(query + (comicsOnly ? OL_COMICS_FILTER : '')) + '&limit=12';
     function get(url){
       return fetch(url).then(function(res){ if(!res.ok) throw new Error('falha na busca'); return res.json(); });
     }
@@ -3943,7 +4158,7 @@
       var label;
       if(item.category === 'serie' || item.category === 'anime') label = t + (t === 1 ? ' episódio' : ' episódios');
       else if(item.category === 'manga') label = t + (t === 1 ? ' capítulo' : ' capítulos');
-      else if(item.category === 'livro') label = t + (t === 1 ? ' página' : ' páginas');
+      else if(item.category === 'livro' || item.category === 'hq') label = t + (t === 1 ? ' página' : ' páginas');
       else if(item.category === 'filme') label = t + ' min';
       else if(item.category === 'jogo') label = '~' + t + 'h pra zerar';
       else label = t + ' ' + cat.unit + (t === 1 ? '' : 's');
@@ -4026,6 +4241,7 @@
       closeFinishModal();
       document.getElementById('modalRefresh').hidden = true;
       document.getElementById('modalApis').hidden = true;
+      document.getElementById('modalSagas').hidden = true;
       closeSynopsisModal();
     }
   });
@@ -4304,6 +4520,7 @@
     if((m = link.match(/tvmaze\.com\/shows\/(\d+)/))) return { kind: 'tvmaze', id: m[1] };
     if((m = link.match(/openlibrary\.org(\/works\/OL\w+W)/))) return { kind: 'openlibrary', workKey: m[1] };
     if((m = link.match(/rawg\.io\/games\/([^\/?#]+)/))) return { kind: 'rawg', slug: m[1] };
+    if((m = link.match(/books\.google\.[a-z.]+\/books\?id=([\w-]+)/))) return { kind: 'gbooks', id: m[1] };
     return null;
   }
 
@@ -4321,6 +4538,12 @@
     }
     if(src.kind === 'tvmaze') return { r: await tvmazeById(src.id) };
     if(src.kind === 'anilist') return { r: await anilistById(src.id, src.type) };
+    if(src.kind === 'gbooks'){
+      await paceKind('gbooks');
+      var gv = await rjson('https://www.googleapis.com/books/v1/volumes/' + encodeURIComponent(src.id));
+      var gr = googleVolumeResult(gv);
+      return gr ? { r: gr } : { notfound: 'volume não encontrado no Google Books' };
+    }
     if(src.kind === 'openlibrary'){
       return { r: await enrichLivro({ workKey: src.workKey, title: item.title, extra: { total: null, communityRating: null } }) };
     }
@@ -4382,9 +4605,9 @@
       var type = /\(anime\)\s*$/i.test(item.title) ? 'ANIME' : (cat === 'anime' ? 'ANIME' : 'MANGA');
       await paceKind('anilist');
       results = await fetchAniList(q, type);
-    } else if(cat === 'livro'){
+    } else if(cat === 'livro' || cat === 'hq'){
       await paceKind('openlibrary');
-      results = await fetchOpenLibrary(q);
+      results = cat === 'hq' ? await fetchHQ(q) : await fetchOpenLibrary(q);
     } else if(cat === 'jogo'){
       rk = getRawgKey();
       if(!rk) return { skip: 'sem chave RAWG (cadastre em ⚙ Configurações de APIs)' };
@@ -4396,7 +4619,7 @@
 
     var match = pickMatch(results, item);
     if(!match){
-      if(cat === 'livro'){
+      if(cat === 'livro' || cat === 'hq'){
         // fora do Open Library: tenta só o Google Books (título igual)
         var gOnly = await enrichLivro({ title: item.title, extra: {} });
         var gx = gOnly.extra || {};
@@ -4410,7 +4633,7 @@
     if(match.source === 'tmdb-tv') return fetchBySource({ kind: 'tmdb-tv', id: match.id }, item);
     if(cat === 'serie') return fetchBySource({ kind: 'tvmaze', id: match.id }, item);
     if(cat === 'jogo') return fetchBySource({ kind: 'rawg', slug: match.id }, item);
-    if(cat === 'livro') return { r: await enrichLivro(match) };
+    if(cat === 'livro' || cat === 'hq') return { r: match.workKey ? await enrichLivro(match) : match };
     if(cat === 'anime' || cat === 'manga') return fetchBySource({ kind: 'anilist', type: type, id: match.id }, item);
     return { r: match };
   }
@@ -4466,7 +4689,7 @@
       item.releaseStatus = ex.releaseStatus;
     }
     // total: jogo nunca (é o tempo do HowLongToBeat); livro só se estiver vazio (varia por edição)
-    if(ex.total && item.category !== 'jogo' && ex.total !== item.progressTotal && (item.category !== 'livro' || !item.progressTotal)){
+    if(ex.total && item.category !== 'jogo' && ex.total !== item.progressTotal && (['livro', 'hq'].indexOf(item.category) === -1 || !item.progressTotal)){
       changes.push('total ' + (item.progressTotal || '—') + ' → ' + ex.total);
       item.progressTotal = ex.total;
     }
@@ -4482,6 +4705,10 @@
     if(!item.year && ex.year){ item.year = ex.year; changes.push('ano ' + ex.year); }
     if(!item.cover && r.cover){ item.cover = r.cover; changes.push('capa'); }
     if(!item.saga && ex.saga){ item.saga = ex.saga; changes.push('saga ' + ex.saga); }
+    else if(!item.saga && (item.category === 'anime' || item.category === 'manga')){
+      var sg = suggestSagaName(item.title, item.category);
+      if(sg){ item.saga = sg; changes.push('saga ' + sg); }
+    }
     if(!item.refLink && ex.refLink){ item.refLink = ex.refLink; } // vincula: próximas atualizações são por ID
     return changes;
   }
@@ -4585,7 +4812,7 @@
       if(!item.duration) out.push('duração do episódio');
     } else if(cat === 'filme'){
       if(!item.progressTotal && !unreleased) out.push('duração');
-    } else if(cat === 'livro'){
+    } else if(cat === 'livro' || cat === 'hq'){
       if(!item.progressTotal) out.push('páginas');
     } else if(cat === 'manga'){
       if(!item.progressTotal && !ongoing) out.push('capítulos');
