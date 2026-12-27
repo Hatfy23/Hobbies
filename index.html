@@ -148,6 +148,14 @@
     padding: 10px 14px;
     margin-bottom: 22px;
   }
+  .toolbar-actions{ display: flex; gap: 8px; flex-wrap: wrap; }
+  .toolbar .toolbar-actions .btn-ghost{ padding: 9px 11px; }
+  .toolbar .sort-controls{ display: flex; gap: 6px; flex: 1 1 340px; min-width: 0; justify-content: flex-end; }
+  .toolbar .sort-controls select{ flex: 1 1 0; min-width: 0; max-width: 210px; }
+  .toolbar .btn-add{ margin-left: auto; white-space: nowrap; }
+  .money{ display: flex; gap: 4px; }
+  .money select{ flex: 0 0 auto; width: auto; }
+  .item-form .money input{ flex: 1; min-width: 0; }
   select, .sort-controls select{
     font-family: 'Crimson Text', serif;
     background: var(--parchment);
@@ -720,7 +728,8 @@
   .saga-group input[type="checkbox"]{ width: auto; margin: 0; }
   .saga-hint{ font-size: 12px; font-style: italic; color: var(--ink-soft); }
   .t-store{ font-size: 12px; margin-top: 3px; color: var(--ink-soft); }
-  .t-store a{ color: inherit; text-decoration: underline dotted; }
+  .t-store a{ color: inherit; text-decoration: none; }
+  .t-store a:hover{ color: #c9a24b; }
   .mini-btn{ margin-top: 5px; font-family: 'Cinzel', monospace; font-size: 11.5px; background: none; border: 1px solid var(--parchment-shadow); border-radius: 4px; padding: 4px 8px; color: var(--ink-soft); cursor: pointer; }
   .pick-card{ display: flex; gap: 12px; align-items: center; margin: 12px 0; min-height: 90px; }
   .pick-card img{ width: 60px; height: 88px; object-fit: cover; border-radius: 3px; }
@@ -734,6 +743,22 @@
   .review-row input[type="checkbox"]{ width: auto; margin: 0; flex: 0 0 auto; }
   .review-row .review-title{ flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .review-row select{ flex: 0 0 auto; font-family: 'Crimson Text', serif; font-size: 14px; padding: 3px 4px; border: 1px solid var(--parchment-shadow); border-radius: 3px; background: #fffdf5; }
+  .runs-box summary{ cursor: pointer; font-family: 'Cinzel', monospace; font-size: 13px; color: var(--ink-soft); }
+  .run-row{ border: 1px solid var(--parchment-shadow); border-radius: 4px; padding: 6px 8px; margin: 8px 0; }
+  .run-head{ display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+  .run-del{ background: none; border: none; cursor: pointer; color: var(--ink-soft); }
+  #statsBody h3{ font-family: 'Cinzel', monospace; font-size: 14px; margin: 14px 0 6px; }
+  .stat-row{ display: grid; grid-template-columns: minmax(80px, 120px) 1fr auto; gap: 8px; align-items: center; font-size: 14px; margin: 3px 0; }
+  .stat-bar{ display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: rgba(0,0,0,0.1); }
+  .stat-bar span{ display: block; height: 100%; }
+  .stat-legend{ display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; margin-bottom: 6px; }
+  .stat-legend i{ display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; }
+  .year-chart{ display: flex; align-items: flex-end; gap: 6px; overflow-x: auto; padding-bottom: 6px; min-height: 120px; }
+  .year-col{ flex: 0 0 46px; display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: none; cursor: pointer; font-family: 'Crimson Text', serif; font-size: 13px; color: inherit; }
+  .year-col i{ display: block; width: 24px; background: #b8922e; border-radius: 3px 3px 0 0; opacity: 0.55; }
+  .year-col.active i{ opacity: 1; }
+  .year-col.active{ font-weight: bold; }
+  .tl-item{ font-size: 14.5px; padding: 2px 0; }
   .alias-chips{ display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: -2px 0 6px; font-size: 12px; color: var(--ink-soft); }
   .alias-chips[hidden]{ display: none; }
   .alias-chip{
@@ -1000,9 +1025,12 @@
       </div>
 
       <div class="toolbar">
-        <div><button type="button" class="btn-ghost" id="btnRefreshAll" title="Busca na web dados atualizados (nota, sinopse, episódios, lançamento) de todas as obras">🔄 Atualizar dados</button></div>
-        <div><button type="button" class="btn-ghost" id="btnPick" title="Escolhe uma obra aleatória pra você começar">🎲 Sortear</button></div>
-        <div><button type="button" class="btn-ghost" id="btnSuggestSagas" title="Agrupa obras parecidas (temporadas, volumes, filmes de uma franquia) numa saga">🔗 Sugerir sagas</button></div>
+        <div class="toolbar-actions">
+        <button type="button" class="btn-ghost" id="btnRefreshAll" title="Busca na web dados atualizados (nota, sinopse, episódios, lançamento) de todas as obras">🔄 Atualizar dados</button>
+        <button type="button" class="btn-ghost" id="btnStats" title="Estatísticas e linha do tempo">📊 Estatísticas</button>
+        <button type="button" class="btn-ghost" id="btnPick" title="Escolhe uma obra aleatória pra você começar">🎲 Sortear</button>
+        <button type="button" class="btn-ghost" id="btnSuggestSagas" title="Agrupa obras parecidas (temporadas, volumes, filmes de uma franquia) numa saga">🔗 Sugerir sagas</button>
+        </div>
         <div class="sort-controls">
           <select id="sagaFilter" hidden></select>
           <select id="genreFilter" hidden></select>
@@ -1013,6 +1041,8 @@
             <option value="comunidade">Nota da comunidade</option>
             <option value="lancamento">Data de lançamento</option>
             <option value="saga">Saga (e lançamento)</option>
+            <option value="terminei">Quando terminei (1ª vez)</option>
+            <option value="comecei">Quando comecei (1ª vez)</option>
             <option value="titulo">Título (A-Z)</option>
           </select>
           <button type="button" id="btnSortDir" title="Inverter ordem (crescente/decrescente)" style="font-family:'Cinzel',monospace;background:none;border:1px solid var(--parchment-shadow);border-radius:4px;padding:4px 9px;color:var(--ink-soft);cursor:pointer;margin-left:6px;">⬇</button>
@@ -1160,6 +1190,8 @@
           <input type="number" id="fProgressTotal" min="0" placeholder="ex: 24">
         </div>
 
+      </div>
+
       <div id="fHltbWrap" hidden>
         <div class="form-row">
           <div>
@@ -1177,7 +1209,6 @@
           <label><input type="radio" name="hltbMode" value="extra" style="width:auto;"> + Extras</label>
         </div>
         <button type="button" id="btnOpenHLTB" class="mini-btn">⏱ Ver tempo no HowLongToBeat</button>
-      </div>
       </div>
 
       <div id="fChaptersWrap" class="form-row" hidden>
@@ -1214,17 +1245,12 @@
         </div>
       </div>
 
-      <div class="form-row">
-        <div>
-          <label>Comecei em</label>
-          <input type="date" id="fStartedAt">
-        </div>
-        <div>
-          <label>Terminei em</label>
-          <input type="date" id="fFinishedAt">
-        </div>
-      </div>
-      <p class="search-status" style="margin: -4px 0 6px;">Registra sozinho ao mudar o status (da primeira vez que você fez a obra). Pra obras antigas, preencha à mão.</p>
+      <details id="runsBox" class="runs-box">
+        <summary id="runsSummary">Histórico</summary>
+        <div id="runsList"></div>
+        <button type="button" class="mini-btn" id="btnAddRun">+ Adicionar passada</button>
+        <p class="search-status">A primeira da lista é a sua primeira vez. Datas aceitam ano (2014), mês/ano (03/2014) ou dia completo.</p>
+      </details>
 
       <div>
         <label>Anotações</label>
@@ -1263,16 +1289,25 @@
       </div>
 
       <div>
+        <label style="display:block;">Plataforma / onde</label>
+        <input type="text" id="fPlatform" list="platformList" placeholder="ex: PC (Steam), Netflix, Físico">
+        <datalist id="platformList"><option value="PC (Steam)"><option value="PC"><option value="PlayStation 5"><option value="PlayStation 4"><option value="Nintendo Switch"><option value="Xbox Series"><option value="Mobile"><option value="Netflix"><option value="Amazon Prime Video"><option value="Max"><option value="Disney Plus"><option value="Crunchyroll"><option value="Físico"><option value="E-book"><option value="Kindle"><option value="Audiolivro"></datalist>
+        <p class="search-status" style="margin:2px 0 0;">Streaming de filmes e séries: dados do TMDB / JustWatch.</p>
+      </div>
+
+      <div>
         <div class="form-row">
           <div>
             <label>Preço normal</label>
-            <input type="text" id="fPrice" placeholder="ex: R$ 59,90">
+            <div class="money"><select id="fPriceCur"><option>R$</option><option>€</option><option>US$</option></select><input type="number" id="fPrice" min="0" step="0.01" placeholder="0,00"></div>
           </div>
           <div>
-            <label>Link da loja (vazio = busca automática)</label>
-            <input type="url" id="fStoreUrl" placeholder="https://...">
+            <label>Menor preço</label>
+            <div class="money"><select id="fLowCur"><option>R$</option><option>€</option><option>US$</option></select><input type="number" id="fLow" min="0" step="0.01" placeholder="0,00"></div>
           </div>
         </div>
+        <label style="display:block;margin-top:8px;">Link da loja</label>
+        <input type="url" id="fStoreUrl" placeholder="vazio = busca automática pelo título">
         <button type="button" id="btnOpenStore" class="mini-btn">🛒 Abrir loja</button>
       </div>
 
@@ -1427,6 +1462,21 @@
   </div>
 </div>
 
+<div id="modalStats" class="modal-overlay" hidden>
+  <div class="modal">
+    <button class="modal-close" data-close type="button">&times;</button>
+    <h2>Estatísticas</h2>
+    <div class="item-form active">
+      <div class="fsec-tabs">
+        <button type="button" class="fsec-tab active" data-stab="geral">Visão geral</button>
+        <button type="button" class="fsec-tab" data-stab="tempo">Linha do tempo</button>
+      </div>
+      <select id="statsCategory"></select>
+      <div id="statsBody"></div>
+    </div>
+  </div>
+</div>
+
 <div id="modalPick" class="modal-overlay" hidden>
   <div class="modal">
     <button class="modal-close" data-close type="button">&times;</button>
@@ -1544,6 +1594,9 @@
   function getTmdbKey(){ return (localStorage.getItem(TMDB_KEY_STORAGE) || '').trim(); }
 
   // ---------- mapping: JS object <-> DB row ----------
+  function parseRuns(t){
+    try{ var a = JSON.parse(t || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; }
+  }
   function obraToRow(item){
     return {
       id: item.id,
@@ -1565,12 +1618,17 @@
       rewatch_count: item.rewatchCount || 0,
       release_status: item.releaseStatus || null,
       saga: item.saga || null,
+      platform: item.platform || null,
+      platform_auto: item.platformAuto !== false,
       price: item.price || null,
+      low_price: item.lowPrice || null,
+      low_ref: item.lowRef != null ? item.lowRef : null,
       store_url: item.storeUrl || null,
       hltb_main: item.hltbMain != null ? item.hltbMain : null,
       hltb_extra: item.hltbExtra != null ? item.hltbExtra : null,
       hltb_mode: item.hltbMode || null,
       aliases: (item.aliases && item.aliases.length) ? item.aliases.join(' | ') : null,
+      runs: (item.runs && item.runs.length) ? JSON.stringify(item.runs) : null,
       started_at: item.startedAt || null,
       finished_at: item.finishedAt || null,
       year: item.year != null ? item.year : null,
@@ -1604,11 +1662,16 @@
       releaseStatus: row.release_status || null,
       saga: row.saga || '',
       aliases: row.aliases ? row.aliases.split(/\s*\|\s*/).filter(Boolean) : [],
+      platform: row.platform || (row.category === 'jogo' ? 'PC (Steam)' : ''),
+      platformAuto: row.platform ? row.platform_auto !== false : true,
       price: row.price || '',
+      lowPrice: row.low_price || '',
+      lowRef: row.low_ref != null ? Number(row.low_ref) : null,
       storeUrl: row.store_url || '',
       hltbMain: row.hltb_main != null ? row.hltb_main : null,
       hltbExtra: row.hltb_extra != null ? row.hltb_extra : null,
       hltbMode: row.hltb_mode || 'main',
+      runs: parseRuns(row.runs),
       startedAt: row.started_at || '',
       finishedAt: row.finished_at || '',
       year: row.year != null ? row.year : null,
@@ -1669,10 +1732,10 @@
   function saveConsumo(list){
     if(!currentCode || !list.length) return;
     supabase.from(OBRAS_TABLE).upsert(list.map(obraToRow), { onConflict: 'id' }).then(function(res){
-      if(res.error && /started_at|finished_at|saga|aliases|price|store_url|hltb_/.test(res.error.message || '')){
+      if(res.error && /started_at|finished_at|saga|aliases|price|store_url|hltb_|low_|runs|platform/.test(res.error.message || '')){
         // colunas novas ainda não criadas no Supabase: salva sem as datas pra não perder o resto
         showSyncError('Datas, saga e outros nomes ainda não estão sendo salvos no servidor — rode os SQLs supabase_datas.sql, supabase_saga_aliases.sql e supabase_preco_horas.sql no Supabase.');
-        supabase.from(OBRAS_TABLE).upsert(list.map(function(i){ var r = obraToRow(i); delete r.started_at; delete r.finished_at; delete r.saga; delete r.aliases; delete r.price; delete r.store_url; delete r.hltb_main; delete r.hltb_extra; delete r.hltb_mode; return r; }), { onConflict: 'id' }).then(function(r2){
+        supabase.from(OBRAS_TABLE).upsert(list.map(function(i){ var r = obraToRow(i); delete r.started_at; delete r.finished_at; delete r.saga; delete r.aliases; delete r.price; delete r.low_price; delete r.runs; delete r.platform; delete r.platform_auto; delete r.low_ref; delete r.store_url; delete r.hltb_main; delete r.hltb_extra; delete r.hltb_mode; return r; }), { onConflict: 'id' }).then(function(r2){
           if(r2.error) console.error('erro ao salvar obras', r2.error);
         });
         return;
@@ -2056,29 +2119,132 @@
     });
   }
 
-  // ---------- datas de começo/fim (da PRIMEIRA vez; revisitas não mexem) ----------
+  // ---------- histórico de passadas ----------
+  // item.runs = [{ start, end, outcome: ''|'terminei'|'dropei', amount, note }]; runs[0] = primeira vez.
+  // startedAt/finishedAt continuam guardando a primeira vez (só quando a data é completa).
+  var RESUME_DAYS = 180; // retomar depois de pausa mais longa que isso vira uma passada nova
   function todayISO(){
     var d = new Date();
     return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
   }
-  // Só age quando o status MUDOU: entrar em Comecei grava o começo, entrar em Terminei grava o fim,
-  // sair de Terminei apaga o fim. Nunca sobrescreve data já preenchida.
+  function newRun(start){ return { start: start || '', end: '', outcome: '', amount: null, note: '' }; }
+  function fullDate(d){ return /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d : ''; }
+  function daysAgo(d){ return d ? (Date.now() - new Date(d).getTime()) / 86400000 : 0; }
+  function fmtPartial(d){ return d ? String(d).split('-').reverse().join('/') : ''; }
+  // "2014", "03/2014", "02/03/2014" -> formato interno; inválido -> null
+  function parsePartial(str){
+    var t = String(str || '').trim(), m;
+    if(!t) return '';
+    function pad(n){ return ('0' + n).slice(-2); }
+    function ok(n, max){ return +n >= 1 && +n <= max; }
+    if(/^\d{4}$/.test(t)) return t;
+    if((m = t.match(/^(\d{1,2})\/(\d{4})$/)) && ok(m[1], 12)) return m[2] + '-' + pad(m[1]);
+    if((m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)) && ok(m[1], 31) && ok(m[2], 12)) return m[3] + '-' + pad(m[2]) + '-' + pad(m[1]);
+    return null;
+  }
+  // obras antigas (sem histórico): monta a primeira passada a partir do que já existe
+  function ensureRuns(item, status){
+    if(item.runs && item.runs.length) return item.runs;
+    var st = status || item.status;
+    var outcome = (st === 'concluido' || item.finishedAt) ? 'terminei' : (st === 'abandonado' ? 'dropei' : '');
+    item.runs = [];
+    if(item.startedAt || item.finishedAt || st === 'concluido' || st === 'abandonado'){
+      item.runs.push({ start: item.startedAt || '', end: item.finishedAt || '', outcome: outcome, amount: outcome ? (item.progressCurrent || null) : null, note: '' });
+    }
+    return item.runs;
+  }
+  function syncFirst(item){
+    var r = (item.runs || [])[0];
+    item.startedAt = r ? fullDate(r.start) : '';
+    item.finishedAt = (r && r.outcome === 'terminei') ? fullDate(r.end) : '';
+  }
+  // chamado sempre que o status muda
   function stampDates(item, prevStatus){
     if(item.status === prevStatus) return;
-    if(item.rewatching || (item.rewatchCount || 0) > 0) return;
-    if(item.status === 'andamento' && !item.startedAt) item.startedAt = todayISO();
-    if(item.status === 'concluido'){ if(!item.finishedAt) item.finishedAt = todayISO(); }
-    else if(prevStatus === 'concluido') item.finishedAt = '';
+    var runs = ensureRuns(item, prevStatus);
+    var st = item.status, today = todayISO(), last = runs[runs.length - 1];
+    if(st === 'andamento'){
+      if(!last) runs.push(newRun(today));
+      else if(last.outcome){
+        var undo = prevStatus === 'concluido' && !item.rewatching && last.outcome === 'terminei';
+        if(undo || (last.outcome === 'dropei' && daysAgo(last.end) <= RESUME_DAYS)){ last.outcome = ''; last.end = ''; last.amount = null; }
+        else runs.push(newRun(today));
+      }
+    } else if(st === 'concluido' || st === 'abandonado'){
+      var outcome = st === 'concluido' ? 'terminei' : 'dropei';
+      if(!last || last.outcome !== outcome){
+        if(!last || (last.outcome && daysAgo(last.end) > RESUME_DAYS)){ last = newRun(''); runs.push(last); }
+        last.outcome = outcome;
+        last.end = today;
+        last.amount = (st === 'concluido' && item.category !== 'jogo' && item.progressTotal) || item.progressCurrent || null;
+      }
+    } else if(last){ // voltou pra Na Fila / Wishlist: desfaz o que foi automático
+      if(prevStatus === 'concluido' && last.outcome === 'terminei'){
+        if(!last.start) runs.pop(); else { last.outcome = ''; last.end = ''; }
+      } else if(prevStatus === 'andamento' && !last.outcome && !(item.progressCurrent > 0)) runs.pop();
+    }
+    syncFirst(item);
   }
-  // Linha discreta na obra: só as datas, sem cálculo ("▶ 02/03/2023 → ✓ 16/03/2023")
+  // Linha discreta na obra: só a primeira vez
   function datesLine(item){
-    var a = item.startedAt, b = item.finishedAt;
+    var r = (item.runs || [])[0];
+    var a = r ? r.start : item.startedAt, b = r ? r.end : item.finishedAt;
+    var mark = (r && r.outcome === 'dropei') ? '✕ ' : '✓ ';
     if(!a && !b) return '';
-    return (a ? '▶ ' + formatDate(a) : '') + (a && b ? ' → ' : '') + (b ? '✓ ' + formatDate(b) : '');
+    return (a ? '▶ ' + fmtPartial(a) : '') + (a && b ? ' → ' : '') + (b ? mark + fmtPartial(b) : '');
   }
+
+  // ----- histórico no formulário -----
+  function readRunRows(){
+    return Array.prototype.map.call(document.querySelectorAll('#runsList .run-row'), function(row){
+      function v(c){ return row.querySelector(c).value.trim(); }
+      return { start: v('.run-start'), end: v('.run-end'), outcome: v('.run-outcome'), amount: v('.run-amount'), note: v('.run-note') };
+    });
+  }
+  function renderRuns(rows){ // datas já no formato exibido
+    var cat = CATEGORIES[document.getElementById('fCategory').value] || CATEGORIES.outro;
+    var list = document.getElementById('runsList');
+    list.innerHTML = rows.map(function(r, i){
+      return '<div class="run-row"><div class="run-head"><strong>' + (i === 0 ? 'Primeira vez' : (i + 1) + 'ª vez') + '</strong>' +
+        '<button type="button" class="run-del" data-i="' + i + '" title="Remover esta passada">✕</button></div><div class="review-grid">' +
+        '<label>Começo<input type="text" class="run-start" placeholder="ex: 2014" value="' + escapeHtml(r.start || '') + '"></label>' +
+        '<label>Fim<input type="text" class="run-end" placeholder="ex: 03/2014" value="' + escapeHtml(r.end || '') + '"></label>' +
+        '<label>Desfecho<select class="run-outcome"><option value="">Em andamento</option><option value="terminei">Terminei</option><option value="dropei">Pausei/Dropei</option></select></label>' +
+        '<label>' + escapeHtml(cat.currentLabel) + '<input type="number" min="0" class="run-amount" value="' + escapeHtml(String(r.amount == null ? '' : r.amount)) + '"></label>' +
+        '<label class="wide">Observação<input type="text" class="run-note" placeholder="ex: sem DLC, a partir da T3" value="' + escapeHtml(r.note || '') + '"></label>' +
+      '</div></div>';
+    }).join('');
+    Array.prototype.forEach.call(list.querySelectorAll('.run-outcome'), function(sel, i){ sel.value = rows[i].outcome || ''; });
+    document.getElementById('runsSummary').textContent = 'Histórico' + (rows.length ? ' · ' + rows.length + (rows.length === 1 ? ' passada' : ' passadas') : '');
+  }
+  function showRuns(runs){
+    renderRuns(runs.map(function(r){ return { start: fmtPartial(r.start), end: fmtPartial(r.end), outcome: r.outcome, amount: r.amount, note: r.note }; }));
+  }
+  // null quando há data inválida
+  function readRuns(){
+    var out = [], bad = false;
+    readRunRows().forEach(function(r){
+      var start = parsePartial(r.start), end = parsePartial(r.end);
+      if(start === null || end === null){ bad = true; return; }
+      var amount = r.amount === '' ? null : parseInt(r.amount, 10);
+      if(start || end || r.outcome || amount != null || r.note) out.push({ start: start, end: end, outcome: r.outcome, amount: amount, note: r.note });
+    });
+    return bad ? null : out;
+  }
+  document.getElementById('btnAddRun').addEventListener('click', function(){
+    renderRuns(readRunRows().concat([newRun('')]));
+  });
+  document.getElementById('runsList').addEventListener('click', function(e){
+    var del = e.target.closest('.run-del');
+    if(!del || !confirm('Remover esta passada do histórico?')) return;
+    var rows = readRunRows();
+    rows.splice(parseInt(del.getAttribute('data-i'), 10), 1);
+    renderRuns(rows);
+  });
 
   // Revisitando (rever/reler/rejogar): começa pelo 🔁 em obras Terminei; ao terminar de novo, conta +1 e a marca sai
   function startRewatch(item){
+    ensureRuns(item).push(newRun(todayISO())); // revisitar abre uma passada nova
     item.rewatching = true;
     item.status = 'andamento';
     item.progressCurrent = 0;
@@ -2105,6 +2271,11 @@
         if(!a.releaseDate) return 1;
         if(!b.releaseDate) return -1;
         return (a.releaseDate < b.releaseDate ? -1 : (a.releaseDate > b.releaseDate ? 1 : 0)) * currentSortDir;
+      }
+      if(currentSort === 'terminei' || currentSort === 'comecei'){
+        var fa = firstDate(a, currentSort), fb = firstDate(b, currentSort);
+        if(!fa !== !fb) return fa ? -1 : 1;
+        return (fa < fb ? -1 : (fa > fb ? 1 : 0)) * currentSortDir;
       }
       if(currentSort === 'saga'){
         var sa = a.saga || '', sb = b.saga || '';
@@ -2198,7 +2369,7 @@
 
     var filtered = consumoItems.filter(function(item){
       var okCat = currentCat === 'todos' || item.category === currentCat;
-      var okSearch = !currentSearch || stripAccents([item.title, item.saga].concat(item.aliases || []).join(' ').toLowerCase()).indexOf(stripAccents(currentSearch)) !== -1;
+      var okSearch = !currentSearch || stripAccents([item.title, item.saga, item.platform].concat(item.aliases || []).join(' ').toLowerCase()).indexOf(stripAccents(currentSearch)) !== -1;
       var okGenre = !currentGenre || (currentGenre === '__rewatch__' ? !!item.rewatching : (item.genres || []).indexOf(currentGenre) !== -1);
       var okSaga = !currentSaga || item.saga === currentSaga;
       return okCat && okSearch && okGenre && okSaga;
@@ -2303,8 +2474,6 @@
         item.status = autoStatus(item.status, item.progressCurrent, item.rewatching);
       }
       stampDates(item, prevStatusDec);
-      // progresso voltou a zero e a obra voltou pra Na Fila: desfaz também o "comecei em" automático
-      if(prevStatusDec === 'andamento' && item.status === 'fila' && !item.rewatching && !(item.rewatchCount > 0)) item.startedAt = '';
       saveConsumo(consumoItems);
       renderConsumo();
     } else if(act === 'finish'){
@@ -2745,8 +2914,8 @@
     document.getElementById('fGenres').value = '';
     document.getElementById('fRewatching').checked = false;
     document.getElementById('fRewatchCount').value = '';
-    document.getElementById('fStartedAt').value = '';
-    document.getElementById('fFinishedAt').value = '';
+    showRuns([]);
+    document.getElementById('runsBox').open = false;
     document.getElementById('fSaga').value = '';
     document.getElementById('fAliases').value = '';
     updateAliasChips();
@@ -2762,7 +2931,11 @@
     document.getElementById('multiBar').hidden = true;
     document.getElementById('multiSaga').value = '';
     statusTouched = false;
+    platformTyped = false;
+    document.getElementById('fPlatform').value = '';
     updateHltbMode();
+    setMoney('fPrice', '');
+    setMoney('fLow', '');
     updateProgressLabel();
     switchModalTab('search');
   }
@@ -2798,7 +2971,9 @@
       document.getElementById('fReleaseStatus').value = item.releaseStatus || '';
       document.getElementById('fSaga').value = item.saga || '';
       document.getElementById('fAliases').value = (item.aliases || []).join('; ');
-      document.getElementById('fPrice').value = item.price || '';
+      document.getElementById('fPlatform').value = item.platform || '';
+      setMoney('fPrice', item.price);
+      setMoney('fLow', item.lowPrice);
       document.getElementById('fStoreUrl').value = item.storeUrl || '';
       var legacyHours = item.category === 'jogo' && item.hltbMain == null && item.hltbExtra == null; // total antigo entra como história + extras
       document.getElementById('fHltbMain').value = item.hltbMain != null ? item.hltbMain : '';
@@ -2806,8 +2981,7 @@
       formConsumo.querySelector('input[name="hltbMode"][value="' + (item.hltbMode === 'extra' ? 'extra' : 'main') + '"]').checked = true;
       updateHltbMode();
       updateAliasChips();
-      document.getElementById('fStartedAt').value = item.startedAt || '';
-      document.getElementById('fFinishedAt').value = item.finishedAt || '';
+      showRuns(ensureRuns(Object.assign({}, item, { runs: (item.runs || []).slice() })));
       document.getElementById('fNotes').value = item.notes || '';
       setStars(item.rating || 0);
       document.getElementById('btnDeleteConsumo').hidden = false;
@@ -2869,7 +3043,17 @@
     document.getElementById('fHltbWrap').hidden = !isGame;
     document.getElementById('fTotalWrap').hidden = isGame;
     applyDefaultStatus();
+    applyDefaultPlatform();
   }
+
+  var platformTyped = false;
+  function applyDefaultPlatform(){
+    if(document.getElementById('fItemId').value || platformTyped) return;
+    var input = document.getElementById('fPlatform');
+    if(document.getElementById('fCategory').value === 'jogo'){ if(!input.value) input.value = 'PC (Steam)'; }
+    else if(input.value === 'PC (Steam)') input.value = '';
+  }
+  document.getElementById('fPlatform').addEventListener('input', function(){ platformTyped = true; });
 
   // Status padrão de obra NOVA: o que se compra entra na Wishlist; o resto (assinatura) na Fila
   var statusTouched = false;
@@ -2915,12 +3099,62 @@
     if(item.category === 'livro' || item.category === 'hq' || item.category === 'manga') return 'https://www.amazon.' + (de ? 'de' : 'com.br') + '/s?k=' + q;
     return '';
   }
+  // ----- dinheiro: guardado como texto padronizado ("R$ 50,00") -----
+  function parseMoney(str){
+    var t = String(str || '');
+    var cur = /US\$/i.test(t) ? 'US$' : (/€/.test(t) ? '€' : (/R\$/i.test(t) ? 'R$' : ''));
+    var n = t.replace(/[^\d.,]/g, '');
+    if(n.indexOf(',') !== -1) n = n.replace(/\./g, '').replace(',', '.');
+    var v = parseFloat(n);
+    return { cur: cur, val: isNaN(v) ? '' : v };
+  }
+  function fmtMoney(cur, v){
+    if(v === '' || v == null || isNaN(v)) return '';
+    return cur + ' ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function setMoney(id, str){
+    var p = parseMoney(str);
+    document.getElementById(id + 'Cur').value = p.cur || (storeCountry() === 'DE' ? '€' : 'R$');
+    document.getElementById(id).value = p.val;
+  }
+  function getMoney(id){ return fmtMoney(document.getElementById(id + 'Cur').value, parseFloat(document.getElementById(id).value)); }
+
+  // Menor preço histórico (jogos de PC, CheapShark, em US$). lowRef guarda o menor valor já VISTO na fonte:
+  // o seu valor (arredondado/convertido) só é trocado quando aparecer um preço mais baixo que esse.
+  async function updateLowPrice(item){
+    if(item.category !== 'jogo' || (item.status !== 'wishlist' && item.status !== 'fila')) return null;
+    await paceKind('cheapshark');
+    var list = await rjson('https://www.cheapshark.com/api/1.0/games?limit=10&title=' + encodeURIComponent(item.title));
+    var wants = [item.title].concat(item.aliases || []).map(normTitle).filter(Boolean);
+    var hit = (list || []).filter(function(g){ return wants.indexOf(normTitle(g.external)) !== -1; })[0];
+    if(!hit) return null;
+    await paceKind('cheapshark');
+    var d = await rjson('https://www.cheapshark.com/api/1.0/games?id=' + encodeURIComponent(hit.gameID));
+    var found = d && d.cheapestPriceEver ? parseFloat(d.cheapestPriceEver.price) : NaN;
+    if(!(found >= 0)) return null;
+    if(item.lowRef != null && found >= item.lowRef - 0.005) return null;
+    var first = item.lowRef == null;
+    item.lowRef = found;
+    if(first && item.lowPrice) return null; // já tinha um valor seu: só guarda a referência
+    var old = item.lowPrice;
+    item.lowPrice = fmtMoney('US$', found);
+    return 'menor preço ' + (old ? old + ' → ' : '') + item.lowPrice;
+  }
+
   // só em Wishlist e Na Fila, pra não poluir
   function storeLine(item){
     if(item.status !== 'wishlist' && item.status !== 'fila') return '';
+    var parts = [];
     var url = storeLink(item);
-    if(!url) return '';
-    return '<div class="t-store"><a href="' + escapeHtml(url) + '" target="_blank" rel="noopener">🛒 Loja</a>' + (item.price ? ' · ' + escapeHtml(item.price) : '') + '</div>';
+    if(url) parts.push('<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener">🛒 Loja</a>');
+    if(item.price) parts.push(escapeHtml(item.price));
+    if(item.lowPrice) parts.push('menor ' + escapeHtml(item.lowPrice));
+    if(item.platform){
+      var video = item.category === 'filme' || item.category === 'serie';
+      var icon = item.category === 'jogo' ? '🎮 ' : ((video || item.category === 'anime') ? '📺 ' : '📖 ');
+      parts.push(icon + escapeHtml(item.platform) + (video && item.platformAuto ? ' <small title="Dados de streaming: JustWatch">(JustWatch)</small>' : ''));
+    }
+    return parts.length ? '<div class="t-store">' + parts.join(' · ') + '</div>' : '';
   }
   document.getElementById('btnOpenStore').addEventListener('click', function(){
     var url = storeLink({ title: document.getElementById('fTitle').value.trim(), category: document.getElementById('fCategory').value,
@@ -2931,6 +3165,139 @@
   document.getElementById('apiCountry').addEventListener('change', function(e){
     localStorage.setItem(COUNTRY_STORAGE, e.target.value);
     renderConsumo();
+  });
+
+  // ---------- estatísticas e linha do tempo ----------
+  var STATUS_INFO = [['concluido', 'Terminei', '#5b7a3a'], ['andamento', 'Comecei', '#4a7a8c'], ['fila', 'Na Fila', '#b8922e'], ['wishlist', 'Wishlist', '#8a6d3b'], ['abandonado', 'Pausei/Dropei', '#8b2e1f']];
+  var MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  var statsTab = 'geral', statsYear = null;
+  var modalStats = document.getElementById('modalStats');
+
+  function firstDate(item, which){
+    var r = (item.runs || [])[0];
+    if(which === 'comecei') return (r ? r.start : item.startedAt) || '';
+    return r ? (r.outcome === 'terminei' ? r.end || '' : '') : (item.finishedAt || '');
+  }
+  // todas as vezes que uma obra foi terminada (revisitas contam)
+  function finishEvents(item){
+    var runs = item.runs || [];
+    if(!runs.length) return (item.finishedAt || item.status === 'concluido') ? [{ date: item.finishedAt || '', n: 0 }] : [];
+    var out = [];
+    runs.forEach(function(r, i){ if(r.outcome === 'terminei') out.push({ date: r.end || r.start || '', n: i }); });
+    return out;
+  }
+  // horas/páginas/episódios somando as passadas
+  function consumedAmount(item){
+    var runs = item.runs || [];
+    if(!runs.length) return item.progressCurrent || 0;
+    var total = runs.reduce(function(sum, r){ return sum + (r.outcome ? (r.amount || 0) : 0); }, 0);
+    var open = !runs[runs.length - 1].outcome;
+    return total + ((open || !total) ? (item.progressCurrent || 0) : 0);
+  }
+  function statRow(label, n, max, color, text){
+    return '<div class="stat-row"><span>' + escapeHtml(label) + '</span><div class="stat-bar"><span style="width:' + (max ? (100 * n / max) : 0) + '%;background:' + color + '"></span></div><span>' + text + '</span></div>';
+  }
+  function pct(n, total){ return total ? Math.round(100 * n / total) + '%' : '0%'; }
+
+  function statsOverview(items){
+    var total = items.length;
+    var html = '<h3>' + total + (total === 1 ? ' obra' : ' obras') + ' · por status</h3>';
+    STATUS_INFO.forEach(function(st){
+      var n = items.filter(function(i){ return i.status === st[0]; }).length;
+      html += statRow(st[1], n, total, st[2], n + ' · ' + pct(n, total));
+    });
+
+    var cats = Object.keys(CATEGORIES).map(function(k){ return { k: k, list: items.filter(function(i){ return i.category === k; }) }; })
+      .filter(function(c){ return c.list.length; }).sort(function(a, b){ return b.list.length - a.list.length; });
+    html += '<h3>Por tipo (e status dentro de cada um)</h3><div class="stat-legend">' +
+      STATUS_INFO.map(function(st){ return '<span><i style="background:' + st[2] + '"></i>' + st[1] + '</span>'; }).join('') + '</div>';
+    cats.forEach(function(c){
+      var bar = STATUS_INFO.map(function(st){
+        var n = c.list.filter(function(i){ return i.status === st[0]; }).length;
+        return n ? '<span style="width:' + (100 * n / c.list.length) + '%;background:' + st[2] + '" title="' + st[1] + ': ' + n + '"></span>' : '';
+      }).join('');
+      html += '<div class="stat-row"><span>' + CATEGORIES[c.k].icon + ' ' + escapeHtml(CATEGORIES[c.k].label) + '</span><div class="stat-bar">' + bar + '</div><span>' + c.list.length + ' · ' + pct(c.list.length, total) + '</span></div>';
+    });
+
+    var rated = cats.map(function(c){
+      var r = c.list.filter(function(i){ return i.rating > 0; });
+      return { k: c.k, n: r.length, avg: r.length ? r.reduce(function(s, i){ return s + Number(i.rating); }, 0) / r.length : 0 };
+    }).filter(function(x){ return x.n; });
+    if(rated.length){
+      html += '<h3>Sua nota média</h3>' + rated.map(function(x){
+        return statRow(CATEGORIES[x.k].label, x.avg, 5, '#b8922e', x.avg.toFixed(1).replace('.', ',') + ' ★ (' + x.n + ')');
+      }).join('');
+    }
+
+    var sums = [['jogo', 'horas jogadas'], ['filme', 'minutos de filmes'], ['serie', 'episódios de séries'], ['anime', 'episódios de anime'], ['livro', 'páginas de livros'], ['hq', 'páginas de HQs'], ['manga', 'capítulos de mangá']]
+      .map(function(p){
+        var n = items.filter(function(i){ return i.category === p[0]; }).reduce(function(s, i){ return s + consumedAmount(i); }, 0);
+        return n ? '<div class="tl-item"><strong>' + n.toLocaleString('pt-BR') + '</strong> ' + p[1] + '</div>' : '';
+      }).join('');
+    if(sums) html += '<h3>Somando tudo</h3>' + sums;
+
+    var genres = {};
+    items.forEach(function(i){ (i.genres || []).forEach(function(g){ genres[g] = (genres[g] || 0) + 1; }); });
+    var top = Object.keys(genres).sort(function(a, b){ return genres[b] - genres[a]; }).slice(0, 8);
+    if(top.length) html += '<h3>Gêneros mais frequentes</h3>' + top.map(function(g){ return statRow(g, genres[g], genres[top[0]], '#4a7a8c', genres[g]); }).join('');
+    return html;
+  }
+
+  function statsTimeline(items){
+    var years = {}, undated = [];
+    items.forEach(function(it){
+      finishEvents(it).forEach(function(ev){
+        if(!ev.date){ undated.push({ it: it, ev: ev }); return; }
+        var y = ev.date.slice(0, 4);
+        (years[y] = years[y] || []).push({ it: it, ev: ev });
+      });
+    });
+    var keys = Object.keys(years).sort();
+    if(undated.length){ keys.push('sem data'); years['sem data'] = undated; }
+    if(!keys.length) return '<p>Nada terminado ainda com esse filtro.</p>';
+    if(!years[statsYear]) statsYear = keys.filter(function(k){ return k !== 'sem data'; }).pop() || 'sem data';
+    var max = Math.max.apply(null, keys.filter(function(k){ return k !== 'sem data'; }).map(function(k){ return years[k].length; }).concat([1]));
+    var html = '<div class="year-chart">' + keys.map(function(k){
+      var n = years[k].length, h = k === 'sem data' ? 4 : Math.max(4, Math.round(80 * n / max));
+      return '<button type="button" class="year-col' + (k === statsYear ? ' active' : '') + '" data-year="' + k + '"><span>' + n + '</span><i style="height:' + h + 'px"></i><span>' + k + '</span></button>';
+    }).join('') + '</div>';
+
+    var byMonth = {};
+    years[statsYear].forEach(function(e){
+      var m = e.ev.date.length >= 7 ? e.ev.date.slice(5, 7) : '';
+      (byMonth[m] = byMonth[m] || []).push(e);
+    });
+    Object.keys(byMonth).sort().forEach(function(m){
+      if(statsYear !== 'sem data') html += '<h3>' + (m ? MONTHS[parseInt(m, 10) - 1] : 'sem mês') + '</h3>';
+      html += byMonth[m].sort(function(a, b){ return a.ev.date < b.ev.date ? -1 : 1; }).map(function(e){
+        var c = CATEGORIES[e.it.category] || CATEGORIES.outro;
+        return '<div class="tl-item">' + c.icon + ' ' + escapeHtml(e.it.title) + (e.ev.n ? ' <span title="Revisita">↺</span>' : '') + '</div>';
+      }).join('');
+    });
+    return html;
+  }
+
+  function renderStats(){
+    var cat = document.getElementById('statsCategory').value;
+    var items = consumoItems.filter(function(i){ return !cat || i.category === cat; });
+    Array.prototype.forEach.call(modalStats.querySelectorAll('[data-stab]'), function(b){ b.classList.toggle('active', b.getAttribute('data-stab') === statsTab); });
+    document.getElementById('statsBody').innerHTML = statsTab === 'tempo' ? statsTimeline(items) : statsOverview(items);
+  }
+  document.getElementById('btnStats').addEventListener('click', function(){
+    var sel = document.getElementById('statsCategory');
+    var keep = sel.value;
+    sel.innerHTML = '<option value="">Todos os tipos</option>' + Object.keys(CATEGORIES).map(function(k){ return '<option value="' + k + '">' + CATEGORIES[k].icon + ' ' + CATEGORIES[k].label + '</option>'; }).join('');
+    sel.value = keep;
+    modalStats.hidden = false;
+    renderStats();
+  });
+  document.getElementById('statsCategory').addEventListener('change', renderStats);
+  modalStats.addEventListener('click', function(e){
+    if(e.target.closest('[data-close]') || e.target === modalStats){ modalStats.hidden = true; return; }
+    var tab = e.target.closest('[data-stab]');
+    if(tab){ statsTab = tab.getAttribute('data-stab'); renderStats(); return; }
+    var yr = e.target.closest('.year-col');
+    if(yr){ statsYear = yr.getAttribute('data-year'); renderStats(); }
   });
 
   // ----- sortear -----
@@ -3062,11 +3429,16 @@
     var existingItem = id ? consumoItems.find(function(i){ return i.id === id; }) : null;
     var prevProgress = existingItem ? (existingItem.progressCurrent || 0) : 0;
     var prevStatusForm = existingItem ? existingItem.status : null;
-    var startedAt = document.getElementById('fStartedAt').value || '';
-    var finishedAt = document.getElementById('fFinishedAt').value || '';
+    var formRuns = readRuns();
+    if(!formRuns){ showFormSection('progresso'); document.getElementById('runsBox').open = true; alert('Data inválida no histórico. Use 2014, 03/2014 ou 02/03/2014.'); return; }
+    var firstRun = formRuns[0];
+    var startedAt = firstRun ? fullDate(firstRun.start) : '';
+    var finishedAt = (firstRun && firstRun.outcome === 'terminei') ? fullDate(firstRun.end) : '';
     var saga = document.getElementById('fSaga').value.trim();
     var aliases = parseAliases(document.getElementById('fAliases').value, title);
-    var price = document.getElementById('fPrice').value.trim();
+    var platform = document.getElementById('fPlatform').value.trim();
+    var price = getMoney('fPrice');
+    var lowPrice = getMoney('fLow');
     var storeUrl = document.getElementById('fStoreUrl').value.trim();
     var hours = category === 'jogo' ? hltbValues() : { main: null, extra: null, mode: 'main' };
     // desmarcar "Revisitando" numa obra que estava sendo revisitada = desistir da revisão: volta pra Terminei, sem contar
@@ -3092,13 +3464,18 @@
         item.volumesCurrent = volumesCurrent;
         item.volumesTotal = volumesTotal;
         item.genres = genres;
+        var wasRewatching = item.rewatching;
         item.rewatching = rewatching;
+        // cancelou a revisita: descarta a passada aberta por ela
+        if(wasRewatching && !rewatching && formRuns.length > 1 && !formRuns[formRuns.length - 1].outcome) formRuns.pop();
         item.rewatchCount = rewatchCount;
-        item.startedAt = startedAt;
-        item.finishedAt = finishedAt;
+        item.runs = formRuns;
+        syncFirst(item);
         item.saga = saga;
         item.aliases = aliases;
-        item.price = price; item.storeUrl = storeUrl;
+        if(platform !== (item.platform || '')) item.platformAuto = false;
+        item.platform = platform;
+        item.price = price; item.storeUrl = storeUrl; item.lowPrice = lowPrice;
         item.hltbMain = hours.main; item.hltbExtra = hours.extra; item.hltbMode = hours.mode;
         stampDates(item, prevStatusForm);
         if(formJustFinished) completeRewatch(item);
@@ -3130,11 +3507,15 @@
         genres: genres,
         rewatching: rewatching,
         rewatchCount: rewatchCount,
+        runs: formRuns,
         startedAt: startedAt,
         finishedAt: finishedAt,
         saga: saga,
         aliases: aliases,
         price: price,
+        platform: platform,
+        platformAuto: !platformTyped,
+        lowPrice: lowPrice,
         storeUrl: storeUrl,
         hltbMain: hours.main,
         hltbExtra: hours.extra,
@@ -3545,6 +3926,8 @@
       releaseStatus: ex.releaseStatus || null,
       year: ex.year || null,
       refLink: ex.refLink || '',
+      platform: ex.platform || (cat === 'jogo' ? 'PC (Steam)' : ''),
+      platformAuto: true,
       sinopse: ex.sinopse || '',
       releaseDate: ex.releaseDate || null,
       notes: '',
@@ -3581,8 +3964,12 @@
         (dup ? '' : '<details><summary>nota, ' + (cat === 'jogo' ? 'horas' : 'progresso') + ', datas e anotações</summary><div class="review-grid">' +
           '<label>Sua nota<select class="rv-rating"><option value="">—</option>' + [5,4.5,4,3.5,3,2.5,2,1.5,1,0.5].map(function(n){ return '<option value="' + n + '">' + String(n).replace('.', ',') + ' ★</option>'; }).join('') + '</select></label>' +
           '<label>' + escapeHtml((CATEGORIES[cat] || CATEGORIES.outro).currentLabel) + '<input type="number" min="0" class="rv-current"></label>' +
+          (cat === 'jogo'
+            ? '<label>Horas: história<input type="number" min="0" class="rv-hmain"></label><label>Horas: + extras<input type="number" min="0" class="rv-hextra"></label>'
+            : '<label>' + escapeHtml((CATEGORIES[cat] || CATEGORIES.outro).totalLabel || 'Total') + '<input type="number" min="0" class="rv-total" placeholder="automático"></label>') +
           '<label>Comecei em<input type="date" class="rv-start"></label>' +
           '<label>Terminei em<input type="date" class="rv-end"></label>' +
+          '<label class="wide">Plataforma / onde<input type="text" class="rv-platform" list="platformList" placeholder="automático"></label>' +
           '<label class="wide">Anotações<textarea rows="2" class="rv-notes"></textarea></label>' +
         '</div></details>') +
       '</div>';
@@ -3605,9 +3992,9 @@
     Array.prototype.forEach.call(reviewEl.querySelectorAll('.review-row'), function(row){
       var use = row.querySelector('.review-use');
       if(!use.checked || use.disabled) return;
-      var val = function(sel){ return row.querySelector(sel).value.trim(); };
+      var val = function(sel){ var el = row.querySelector(sel); return el ? el.value.trim() : ''; };
       chosen.push({ r: reviewList[parseInt(row.getAttribute('data-i'), 10)], status: val('.review-status'),
-        rating: val('.rv-rating'), current: val('.rv-current'), start: val('.rv-start'), end: val('.rv-end'), notes: val('.rv-notes') });
+        rating: val('.rv-rating'), current: val('.rv-current'), start: val('.rv-start'), end: val('.rv-end'), notes: val('.rv-notes'), platform: val('.rv-platform'), total: val('.rv-total'), hmain: val('.rv-hmain'), hextra: val('.rv-hextra') });
     });
     if(!chosen.length){ searchStatusEl.textContent = 'Nenhuma obra marcada.'; return; }
     var cat = searchState.cat;
@@ -3626,10 +4013,22 @@
         var c = chosen[k];
         var item = buildItemFromResult(cat, enriched, c.status, saga);
         if(c.rating) item.rating = parseFloat(c.rating);
+        if(c.total !== ''){ item.progressTotal = parseInt(c.total, 10); if(c.status === 'concluido') item.progressCurrent = item.progressTotal; }
+        if(c.hmain !== '' || c.hextra !== ''){
+          item.hltbMain = c.hmain !== '' ? parseInt(c.hmain, 10) : null;
+          item.hltbExtra = c.hextra !== '' ? parseInt(c.hextra, 10) : null;
+          item.hltbMode = item.hltbMain != null ? 'main' : 'extra';
+          item.progressTotal = item.hltbMain != null ? item.hltbMain : item.hltbExtra;
+        }
         if(c.current !== '') item.progressCurrent = Math.max(0, parseInt(c.current, 10) || 0); // vazio mantém o automático
         item.startedAt = c.start;
         item.finishedAt = c.end;
         item.notes = c.notes;
+        if(c.platform){ item.platform = c.platform; item.platformAuto = false; }
+        if(c.start || c.end){
+          item.runs = [{ start: c.start, end: c.end, outcome: c.status === 'concluido' ? 'terminei' : (c.status === 'abandonado' ? 'dropei' : ''), amount: item.progressCurrent || null, note: '' }];
+          syncFirst(item);
+        }
         consumoItems.push(item);
         added++;
       }
@@ -3720,6 +4119,7 @@
     document.getElementById('fReleaseStatus').value = extra.releaseStatus || '';
     var noteEl = document.getElementById('communityNote');
     noteEl.textContent = extra.note || '';
+    if(extra.platform) document.getElementById('fPlatform').value = extra.platform;
     document.getElementById('fSaga').value = extra.saga || searchState.sagaName || ((cat === 'anime' || cat === 'manga') ? suggestSagaName(r.title, cat) : '');
     document.getElementById('fAliases').value = aliasesFromResult(r).join('; ');
     updateAliasChips();
@@ -4183,7 +4583,7 @@
     return { date: '', note: '' };
   }
 
-  var ANILIST_FIELDS = 'id idMal title{ romaji english native } synonyms coverImage{ large } chapters volumes episodes nextAiringEpisode{ episode } duration averageScore startDate{ year month day } status genres description(asHtml:false)';
+  var ANILIST_FIELDS = 'id idMal externalLinks{ site type } title{ romaji english native } synonyms coverImage{ large } chapters volumes episodes nextAiringEpisode{ episode } duration averageScore startDate{ year month day } status genres description(asHtml:false)';
 
   // Nome mostrado: inglês (mais "pop"), a não ser que você tenha buscado pelo nome romanizado
   // (ex: "Shingeki no Kyojin"). Os demais nomes viram "também:" e aliases.
@@ -4225,7 +4625,7 @@
         sortKey: aniSortKey(m.startDate),
         cover: cover,
         subtitle: [year, m.chapters ? m.chapters + ' caps.' : 'em andamento'].filter(Boolean).join(' · '),
-        extra: { genres: normGenres(m.genres), total: m.chapters || null, volumesTotal: m.volumes || null, communityRating: rating, releaseStatus: releaseStatus, year: year || null, refLink: refLink, sinopse: sinopse, releaseDate: start.date, note: start.note }
+        extra: { platform: aniStreaming(m), genres: normGenres(m.genres), total: m.chapters || null, volumesTotal: m.volumes || null, communityRating: rating, releaseStatus: releaseStatus, year: year || null, refLink: refLink, sinopse: sinopse, releaseDate: start.date, note: start.note }
       };
     }
     return {
@@ -4237,6 +4637,7 @@
       cover: cover,
       subtitle: [year, animeTotal ? animeTotal + ' eps.' : 'em andamento'].filter(Boolean).join(' · '),
       extra: {
+        platform: aniStreaming(m),
         genres: normGenres(m.genres),
         total: animeTotal,
         communityRating: rating,
@@ -4293,9 +4694,39 @@
         refLink: g.slug ? ('https://rawg.io/games/' + g.slug) : '',
         genres: normGenres((g.genres || []).map(function(x){ return x.name; })),
         releaseDate: g.released || '',
+        platform: rawgPlatform(g),
         note: 'Nota puxada da RAWG/Metacritic. Pra duração, use o botão "Ver tempo no HowLongToBeat" abaixo — é mais confiável que a média de tempo jogado.'
       }
     };
+  }
+
+  // ---------- plataforma / onde assistir ----------
+  function uniqueNames(list, max){
+    var out = [];
+    list.forEach(function(n){ if(n && out.indexOf(n) === -1) out.push(n); });
+    return out.slice(0, max).join(', ');
+  }
+  // tem PC -> "PC (Steam)" (ou "PC" se não vende na Steam); senão, o console
+  function rawgPlatform(g){
+    var names = (g.platforms || []).map(function(p){ return (p.platform || {}).name || ''; });
+    if(!names.length) return '';
+    var stores = (g.stores || []).map(function(x){ return (x.store || {}).slug; });
+    if(names.indexOf('PC') !== -1) return (!stores.length || stores.indexOf('steam') !== -1) ? 'PC (Steam)' : 'PC';
+    var out = [];
+    [['Nintendo Switch 2', 'Nintendo Switch'], ['PlayStation 5', 'PlayStation 4'], ['Xbox Series S/X', 'Xbox One']].forEach(function(family){
+      var hit = family.filter(function(n){ return names.indexOf(n) !== -1; })[0];
+      if(hit) out.push(hit);
+    });
+    return uniqueNames(out.length ? out : names, 3);
+  }
+  function tmdbProviders(d){
+    var all = d['watch/providers'] && d['watch/providers'].results;
+    var r = all && all[storeCountry()];
+    if(!r) return '';
+    return uniqueNames([].concat(r.flatrate || [], r.free || [], r.ads || []).map(function(p){ return String(p.provider_name || '').replace(/\s+(Standard\s+)?with Ads$/i, ''); }), 3);
+  }
+  function aniStreaming(m){
+    return uniqueNames((m.externalLinks || []).filter(function(l){ return l.type === 'STREAMING'; }).map(function(l){ return l.site; }), 3);
   }
 
   function fetchRawg(query, key){
@@ -4471,9 +4902,10 @@
     paintStars(finishStars, item.rating || 0);
     document.getElementById('finishNotes').value = item.notes || '';
     document.getElementById('finishFlag').checked = true;
-    // a data é da primeira vez: ao terminar uma revisita ela não aparece
-    document.getElementById('finishDateWrap').hidden = (item.rewatchCount || 0) > 0;
-    document.getElementById('finishDate').value = item.finishedAt || todayISO();
+    var runs = ensureRuns(item);
+    var last = runs[runs.length - 1];
+    document.getElementById('finishDateWrap').hidden = false;
+    document.getElementById('finishDate').value = fullDate(last && last.end) || todayISO();
     modalFinish.hidden = false;
   }
   function closeFinishModal(){ modalFinish.hidden = true; }
@@ -4494,7 +4926,10 @@
       item.status = (item.progressCurrent || 0) > 0 ? 'andamento' : 'fila';
       stampDates(item, 'concluido');
     } else if(document.getElementById('finishFlag').checked && !document.getElementById('finishDateWrap').hidden){
-      item.finishedAt = document.getElementById('finishDate').value || '';
+      var runs = ensureRuns(item);
+      var last = runs[runs.length - 1];
+      var when = document.getElementById('finishDate').value;
+      if(when && last && last.outcome === 'terminei'){ last.end = when; syncFirst(item); }
     }
     saveConsumo(consumoItems);
     renderConsumo();
@@ -4511,6 +4946,7 @@
       document.getElementById('modalApis').hidden = true;
       document.getElementById('modalSagas').hidden = true;
       document.getElementById('modalPick').hidden = true;
+      document.getElementById('modalStats').hidden = true;
       closeSynopsisModal();
     }
   });
@@ -4522,7 +4958,7 @@
   // Só preenche se estiver vazio: ano, capa, link de referência.
   var refreshState = { running: false, cancel: false };
   var refreshLastCall = {};
-  var REFRESH_GAPS = { anilist: 1200, tvmaze: 600, openlibrary: 800, tmdb: 150, rawg: 300, jikan: 1000, gbooks: 400 };
+  var REFRESH_GAPS = { anilist: 1200, tvmaze: 600, openlibrary: 800, tmdb: 150, rawg: 300, jikan: 1000, gbooks: 400, cheapshark: 700 };
 
   function sleep(ms){ return new Promise(function(resolve){ setTimeout(resolve, ms); }); }
 
@@ -4665,7 +5101,7 @@
 
   async function tmdbMovieById(id, key){
     await paceKind('tmdb');
-    var d = await rjson('https://api.themoviedb.org/3/movie/' + id + '?api_key=' + encodeURIComponent(key) + '&language=en-US&append_to_response=translations');
+    var d = await rjson('https://api.themoviedb.org/3/movie/' + id + '?api_key=' + encodeURIComponent(key) + '&language=en-US&append_to_response=translations,watch/providers');
     var pick = tmdbPick(d, 'movie');
     var saga = await tmdbSagaName(d, key);
     return {
@@ -4681,6 +5117,8 @@
         releaseDate: d.release_date || '',
         saga: saga,
         ptTitles: pick.ptTitles,
+        platform: tmdbProviders(d),
+        watchChecked: !!d['watch/providers'],
         sinopse: pick.overview
       }
     };
@@ -4688,7 +5126,7 @@
 
   async function tmdbTvById(id, key){
     await paceKind('tmdb');
-    var d = await rjson('https://api.themoviedb.org/3/tv/' + id + '?api_key=' + encodeURIComponent(key) + '&language=en-US&append_to_response=translations');
+    var d = await rjson('https://api.themoviedb.org/3/tv/' + id + '?api_key=' + encodeURIComponent(key) + '&language=en-US&append_to_response=translations,watch/providers');
     var pick = tmdbPick(d, 'tv');
     return {
       title: pick.title,
@@ -4704,6 +5142,8 @@
         genres: tmdbGenres((d.genres || []).map(function(x){ return x.id; })),
         releaseDate: d.first_air_date || '',
         ptTitles: pick.ptTitles,
+        platform: tmdbProviders(d),
+        watchChecked: !!d['watch/providers'],
         sinopse: pick.overview
       }
     };
@@ -4743,6 +5183,7 @@
         refLink: g.slug ? ('https://rawg.io/games/' + g.slug) : '',
         genres: normGenres((g.genres || []).map(function(x){ return x.name; })),
         releaseDate: g.released || '',
+        platform: rawgPlatform(g),
         sinopse: g.description_raw || ''
       }
     };
@@ -4973,6 +5414,11 @@
     if((!item.genres || !item.genres.length) && ex.genres && ex.genres.length){ item.genres = ex.genres; changes.push('gêneros'); }
     if(!item.year && ex.year){ item.year = ex.year; changes.push('ano ' + ex.year); }
     if(!item.cover && r.cover){ item.cover = r.cover; changes.push('capa'); }
+    // plataforma: só mexe no que foi preenchido automaticamente (o que você digitou fica)
+    if(item.platformAuto !== false || !item.platform){
+      if(ex.platform && ex.platform !== item.platform){ item.platform = ex.platform; item.platformAuto = true; changes.push('onde: ' + ex.platform); }
+      else if(!ex.platform && ex.watchChecked && item.platform){ changes.push('saiu do streaming (' + item.platform + ')'); item.platform = ''; }
+    }
     if(!item.saga && ex.saga){ item.saga = ex.saga; changes.push('saga ' + ex.saga); }
     else if(!item.saga && (item.category === 'anime' || item.category === 'manga')){
       var sg = suggestSagaName(item.title, item.category);
@@ -5047,6 +5493,15 @@
           else if(res.status === 'notfound') report.notfound.push({ title: item.title, reason: res.reason });
           else if(res.status === 'skipped'){
             (report.skipped[res.reason] = report.skipped[res.reason] || []).push(item.title);
+          }
+          var priceMsg = null;
+          try{ priceMsg = await updateLowPrice(item); }catch(e){ /* CheapShark fora do ar: ignora */ }
+          if(priceMsg){
+            if(res.status === 'updated') report.updated[report.updated.length - 1].changes.push(priceMsg);
+            else {
+              report.updated.push({ title: item.title, changes: [priceMsg] });
+              if(res.status === 'unchanged') report.unchanged--;
+            }
           }
         }catch(err){
           report.errors.push({ title: item.title, msg: (err && err.message) || 'erro desconhecido' });
