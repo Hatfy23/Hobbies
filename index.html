@@ -719,6 +719,21 @@
   .saga-group label.saga-member{ display: flex; align-items: center; gap: 6px; font-size: 14px; padding: 2px 0 2px 22px; cursor: pointer; }
   .saga-group input[type="checkbox"]{ width: auto; margin: 0; }
   .saga-hint{ font-size: 12px; font-style: italic; color: var(--ink-soft); }
+  .t-store{ font-size: 12px; margin-top: 3px; color: var(--ink-soft); }
+  .t-store a{ color: inherit; text-decoration: underline dotted; }
+  .mini-btn{ margin-top: 5px; font-family: 'Cinzel', monospace; font-size: 11.5px; background: none; border: 1px solid var(--parchment-shadow); border-radius: 4px; padding: 4px 8px; color: var(--ink-soft); cursor: pointer; }
+  .pick-card{ display: flex; gap: 12px; align-items: center; margin: 12px 0; min-height: 90px; }
+  .pick-card img{ width: 60px; height: 88px; object-fit: cover; border-radius: 3px; }
+  .review-row details{ flex-basis: 100%; padding-left: 24px; }
+  .review-row summary{ cursor: pointer; font-size: 12.5px; color: var(--ink-soft); }
+  .review-grid{ display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px; margin-top: 6px; }
+  .review-grid label{ font-size: 12px; }
+  .review-grid input, .review-grid select, .review-grid textarea{ width: 100%; box-sizing: border-box; font-family: 'Crimson Text', serif; font-size: 14px; padding: 3px 5px; border: 1px solid var(--parchment-shadow); border-radius: 3px; background: #fffdf5; }
+  .review-grid .wide{ grid-column: 1 / -1; }
+  .review-row{ flex-wrap: wrap; display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--parchment-shadow); font-size: 14px; }
+  .review-row input[type="checkbox"]{ width: auto; margin: 0; flex: 0 0 auto; }
+  .review-row .review-title{ flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .review-row select{ flex: 0 0 auto; font-family: 'Crimson Text', serif; font-size: 14px; padding: 3px 4px; border: 1px solid var(--parchment-shadow); border-radius: 3px; background: #fffdf5; }
   .alias-chips{ display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: -2px 0 6px; font-size: 12px; color: var(--ink-soft); }
   .alias-chips[hidden]{ display: none; }
   .alias-chip{
@@ -986,6 +1001,7 @@
 
       <div class="toolbar">
         <div><button type="button" class="btn-ghost" id="btnRefreshAll" title="Busca na web dados atualizados (nota, sinopse, episódios, lançamento) de todas as obras">🔄 Atualizar dados</button></div>
+        <div><button type="button" class="btn-ghost" id="btnPick" title="Escolhe uma obra aleatória pra você começar">🎲 Sortear</button></div>
         <div><button type="button" class="btn-ghost" id="btnSuggestSagas" title="Agrupa obras parecidas (temporadas, volumes, filmes de uma franquia) numa saga">🔗 Sugerir sagas</button></div>
         <div class="sort-controls">
           <select id="sagaFilter" hidden></select>
@@ -1057,8 +1073,9 @@
           <option value="abandonado">Pausei/Dropei</option>
         </select>
         <input type="text" id="multiSaga" list="sagaList" placeholder="Saga (opcional)">
-        <button type="button" id="btnMultiAdd" class="btn-save" style="padding:5px 10px;">Adicionar selecionadas</button>
+        <button type="button" id="btnMultiAdd" class="btn-save" style="padding:5px 10px;">Revisar e adicionar</button>
       </div>
+      <div id="multiReview" hidden></div>
       <div class="search-results" id="searchResults"></div>
     </div>
 
@@ -1138,11 +1155,29 @@
           <label id="fProgressCurrentLabel">Progresso atual</label>
           <input type="number" id="fProgressCurrent" min="0" value="0">
         </div>
-        <div>
+        <div id="fTotalWrap">
           <label id="fProgressTotalLabel">Total (se souber)</label>
           <input type="number" id="fProgressTotal" min="0" placeholder="ex: 24">
-          <button type="button" id="btnOpenHLTB" hidden style="margin-top:5px;font-family:'Cinzel',monospace;font-size:11.5px;background:none;border:1px solid var(--parchment-shadow);border-radius:4px;padding:4px 8px;color:var(--ink-soft);cursor:pointer;">⏱ Ver tempo no HowLongToBeat</button>
         </div>
+
+      <div id="fHltbWrap" hidden>
+        <div class="form-row">
+          <div>
+            <label>Horas: história</label>
+            <input type="number" id="fHltbMain" min="0" placeholder="opcional">
+          </div>
+          <div>
+            <label>Horas: história + extras</label>
+            <input type="number" id="fHltbExtra" min="0" placeholder="opcional">
+          </div>
+        </div>
+        <div id="fHltbModeWrap" hidden style="display:flex;gap:12px;flex-wrap:wrap;font-size:14px;margin-top:6px;">
+          <span>Contar pra zerar:</span>
+          <label><input type="radio" name="hltbMode" value="main" checked style="width:auto;"> História</label>
+          <label><input type="radio" name="hltbMode" value="extra" style="width:auto;"> + Extras</label>
+        </div>
+        <button type="button" id="btnOpenHLTB" class="mini-btn">⏱ Ver tempo no HowLongToBeat</button>
+      </div>
       </div>
 
       <div id="fChaptersWrap" class="form-row" hidden>
@@ -1225,6 +1260,20 @@
       <div>
         <label>Link de referência (opcional)</label>
         <input type="url" id="fRefLink" placeholder="https://...">
+      </div>
+
+      <div>
+        <div class="form-row">
+          <div>
+            <label>Preço normal</label>
+            <input type="text" id="fPrice" placeholder="ex: R$ 59,90">
+          </div>
+          <div>
+            <label>Link da loja (vazio = busca automática)</label>
+            <input type="url" id="fStoreUrl" placeholder="https://...">
+          </div>
+        </div>
+        <button type="button" id="btnOpenStore" class="mini-btn">🛒 Abrir loja</button>
       </div>
 
       <div>
@@ -1378,6 +1427,22 @@
   </div>
 </div>
 
+<div id="modalPick" class="modal-overlay" hidden>
+  <div class="modal">
+    <button class="modal-close" data-close type="button">&times;</button>
+    <h2>Sortear</h2>
+    <div class="item-form active">
+      <select id="pickCategory"></select>
+      <label><input type="checkbox" id="pickWishlist" style="width:auto;"> Incluir Wishlist</label>
+      <div id="pickResult" class="pick-card"></div>
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" id="btnPickAgain">Sortear de novo</button>
+        <button type="button" class="btn-save" id="btnPickStart">Começar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="modalSagas" class="modal-overlay" hidden>
   <div class="modal">
     <button class="modal-close" data-close type="button">&times;</button>
@@ -1417,6 +1482,10 @@
         <input type="checkbox" id="apiSyncKeys" style="width:auto;margin:3px 0 0;"> <span>☁️ Guardar no servidor pra sincronizar entre aparelhos</span>
       </label>
       <p class="finish-sub" style="font-size:12.5px;">⚠️ Com isso ligado, as chaves ficam no Supabase e ficam acessíveis a quem tiver o seu código de sincronização. Desligado, elas ficam só neste aparelho.</p>
+      <div class="form-row"><div>
+        <label>País das lojas (link 🛒)</label>
+        <select id="apiCountry"><option value="BR">Brasil</option><option value="DE">Alemanha</option></select>
+      </div></div>
       <p class="finish-sub" id="apiStatus"></p>
       <div class="form-actions">
         <button type="button" class="btn-cancel" data-close>Fechar</button>
@@ -1496,6 +1565,11 @@
       rewatch_count: item.rewatchCount || 0,
       release_status: item.releaseStatus || null,
       saga: item.saga || null,
+      price: item.price || null,
+      store_url: item.storeUrl || null,
+      hltb_main: item.hltbMain != null ? item.hltbMain : null,
+      hltb_extra: item.hltbExtra != null ? item.hltbExtra : null,
+      hltb_mode: item.hltbMode || null,
       aliases: (item.aliases && item.aliases.length) ? item.aliases.join(' | ') : null,
       started_at: item.startedAt || null,
       finished_at: item.finishedAt || null,
@@ -1530,6 +1604,11 @@
       releaseStatus: row.release_status || null,
       saga: row.saga || '',
       aliases: row.aliases ? row.aliases.split(/\s*\|\s*/).filter(Boolean) : [],
+      price: row.price || '',
+      storeUrl: row.store_url || '',
+      hltbMain: row.hltb_main != null ? row.hltb_main : null,
+      hltbExtra: row.hltb_extra != null ? row.hltb_extra : null,
+      hltbMode: row.hltb_mode || 'main',
       startedAt: row.started_at || '',
       finishedAt: row.finished_at || '',
       year: row.year != null ? row.year : null,
@@ -1590,10 +1669,10 @@
   function saveConsumo(list){
     if(!currentCode || !list.length) return;
     supabase.from(OBRAS_TABLE).upsert(list.map(obraToRow), { onConflict: 'id' }).then(function(res){
-      if(res.error && /started_at|finished_at|saga|aliases/.test(res.error.message || '')){
+      if(res.error && /started_at|finished_at|saga|aliases|price|store_url|hltb_/.test(res.error.message || '')){
         // colunas novas ainda não criadas no Supabase: salva sem as datas pra não perder o resto
-        showSyncError('Datas, saga e outros nomes ainda não estão sendo salvos no servidor — rode os SQLs supabase_datas.sql e supabase_saga_aliases.sql no Supabase.');
-        supabase.from(OBRAS_TABLE).upsert(list.map(function(i){ var r = obraToRow(i); delete r.started_at; delete r.finished_at; delete r.saga; delete r.aliases; return r; }), { onConflict: 'id' }).then(function(r2){
+        showSyncError('Datas, saga e outros nomes ainda não estão sendo salvos no servidor — rode os SQLs supabase_datas.sql, supabase_saga_aliases.sql e supabase_preco_horas.sql no Supabase.');
+        supabase.from(OBRAS_TABLE).upsert(list.map(function(i){ var r = obraToRow(i); delete r.started_at; delete r.finished_at; delete r.saga; delete r.aliases; delete r.price; delete r.store_url; delete r.hltb_main; delete r.hltb_extra; delete r.hltb_mode; return r; }), { onConflict: 'id' }).then(function(r2){
           if(r2.error) console.error('erro ao salvar obras', r2.error);
         });
         return;
@@ -2089,6 +2168,7 @@
             '<div class="t-cat">' + metaLine(item, cat) + '</div>' +
             (releaseTagText(item) ? '<div class="t-release">' + escapeHtml(releaseTagText(item)) + '</div>' : '') +
             (datesLine(item) ? '<div class="t-dates"' + ((item.rewatching || item.rewatchCount) ? ' title="Datas da primeira vez"' : '') + '>' + escapeHtml(datesLine(item)) + '</div>' : '') +
+            storeLine(item) +
           '</td>' +
           '<td class="col-progress" data-label="Progresso">' + progressHtml + '</td>' +
           '<td class="col-notes" data-label="Notas">' +
@@ -2678,8 +2758,12 @@
     document.getElementById('searchStatus').textContent = '';
     document.getElementById('searchQuery').value = '';
     searchState.results = []; searchState.sagaName = '';
+    closeReview();
     document.getElementById('multiBar').hidden = true;
     document.getElementById('multiSaga').value = '';
+    statusTouched = false;
+    updateHltbMode();
+    updateProgressLabel();
     switchModalTab('search');
   }
 
@@ -2714,6 +2798,13 @@
       document.getElementById('fReleaseStatus').value = item.releaseStatus || '';
       document.getElementById('fSaga').value = item.saga || '';
       document.getElementById('fAliases').value = (item.aliases || []).join('; ');
+      document.getElementById('fPrice').value = item.price || '';
+      document.getElementById('fStoreUrl').value = item.storeUrl || '';
+      var legacyHours = item.category === 'jogo' && item.hltbMain == null && item.hltbExtra == null; // total antigo entra como história + extras
+      document.getElementById('fHltbMain').value = item.hltbMain != null ? item.hltbMain : '';
+      document.getElementById('fHltbExtra').value = item.hltbExtra != null ? item.hltbExtra : ((legacyHours && item.progressTotal) || '');
+      formConsumo.querySelector('input[name="hltbMode"][value="' + (item.hltbMode === 'extra' ? 'extra' : 'main') + '"]').checked = true;
+      updateHltbMode();
       updateAliasChips();
       document.getElementById('fStartedAt').value = item.startedAt || '';
       document.getElementById('fFinishedAt').value = item.finishedAt || '';
@@ -2774,8 +2865,116 @@
     }
     document.getElementById('fChaptersWrap').hidden = !cat.showChapters;
     document.getElementById('fVolumesWrap').hidden = !cat.showVolumes;
-    document.getElementById('btnOpenHLTB').hidden = !cat.showHLTB;
+    var isGame = document.getElementById('fCategory').value === 'jogo';
+    document.getElementById('fHltbWrap').hidden = !isGame;
+    document.getElementById('fTotalWrap').hidden = isGame;
+    applyDefaultStatus();
   }
+
+  // Status padrão de obra NOVA: o que se compra entra na Wishlist; o resto (assinatura) na Fila
+  var statusTouched = false;
+  function defaultStatus(cat){ return ({ jogo: 1, livro: 1, hq: 1, manga: 1 })[cat] ? 'wishlist' : 'fila'; }
+  function applyDefaultStatus(){
+    if(document.getElementById('fItemId').value || statusTouched) return;
+    document.getElementById('fStatus').value = defaultStatus(document.getElementById('fCategory').value);
+  }
+  document.getElementById('fStatus').addEventListener('change', function(){ statusTouched = true; });
+
+  // ----- horas pra zerar (jogos): usa o campo preenchido; com os dois, vale o escolhido -----
+  function hltbValues(){
+    var main = parseInt(document.getElementById('fHltbMain').value, 10);
+    var extra = parseInt(document.getElementById('fHltbExtra').value, 10);
+    return { main: isNaN(main) ? null : main, extra: isNaN(extra) ? null : extra, mode: formConsumo.querySelector('input[name="hltbMode"]:checked').value };
+  }
+  function updateHltbMode(){
+    var h = hltbValues();
+    document.getElementById('fHltbModeWrap').hidden = h.main == null || h.extra == null;
+  }
+  function syncHltbTotal(){
+    if(document.getElementById('fCategory').value !== 'jogo') return;
+    var h = hltbValues();
+    var v = (h.main != null && h.extra != null) ? h[h.mode] : (h.main != null ? h.main : h.extra);
+    document.getElementById('fProgressTotal').value = v != null ? v : '';
+  }
+  document.getElementById('fHltbMain').addEventListener('input', updateHltbMode);
+  document.getElementById('fHltbExtra').addEventListener('input', updateHltbMode);
+
+  // ----- link da loja: o que você colou ou, se vazio, uma busca automática pelo título -----
+  var COUNTRY_STORAGE = 'hobbydiario_country';
+  function storeCountry(){ return localStorage.getItem(COUNTRY_STORAGE) === 'DE' ? 'DE' : 'BR'; }
+  function storeLink(item){
+    if(/^https?:\/\//i.test(item.storeUrl || '')) return item.storeUrl;
+    var de = storeCountry() === 'DE';
+    var q = encodeURIComponent(String(item.title || '').replace(' — ', ' '));
+    if(!q) return '';
+    if(item.category === 'filme' || item.category === 'serie'){
+      if(/themoviedb\.org\/(movie|tv)\/\d+/.test(item.refLink || '')) return item.refLink.replace(/\/$/, '') + '/watch?locale=' + storeCountry();
+    }
+    if(item.category === 'filme' || item.category === 'serie' || item.category === 'anime') return 'https://www.justwatch.com/' + (de ? 'de/Suche' : 'br/busca') + '?q=' + q;
+    if(item.category === 'jogo') return 'https://store.steampowered.com/search/?term=' + q + '&cc=' + (de ? 'de' : 'br');
+    if(item.category === 'livro' || item.category === 'hq' || item.category === 'manga') return 'https://www.amazon.' + (de ? 'de' : 'com.br') + '/s?k=' + q;
+    return '';
+  }
+  // só em Wishlist e Na Fila, pra não poluir
+  function storeLine(item){
+    if(item.status !== 'wishlist' && item.status !== 'fila') return '';
+    var url = storeLink(item);
+    if(!url) return '';
+    return '<div class="t-store"><a href="' + escapeHtml(url) + '" target="_blank" rel="noopener">🛒 Loja</a>' + (item.price ? ' · ' + escapeHtml(item.price) : '') + '</div>';
+  }
+  document.getElementById('btnOpenStore').addEventListener('click', function(){
+    var url = storeLink({ title: document.getElementById('fTitle').value.trim(), category: document.getElementById('fCategory').value,
+      refLink: document.getElementById('fRefLink').value.trim(), storeUrl: document.getElementById('fStoreUrl').value.trim() });
+    if(url) window.open(url, '_blank', 'noopener');
+  });
+  document.getElementById('apiCountry').value = storeCountry();
+  document.getElementById('apiCountry').addEventListener('change', function(e){
+    localStorage.setItem(COUNTRY_STORAGE, e.target.value);
+    renderConsumo();
+  });
+
+  // ----- sortear -----
+  var modalPick = document.getElementById('modalPick');
+  var pickedId = null;
+  function pickRandom(){
+    var cat = document.getElementById('pickCategory').value;
+    var wish = document.getElementById('pickWishlist').checked;
+    var pool = consumoItems.filter(function(i){
+      var days = i.releaseDate ? daysUntil(i.releaseDate) : null;
+      return (i.status === 'fila' || (wish && i.status === 'wishlist')) && (!cat || i.category === cat) && !(days !== null && days > 0); // não lançadas ficam de fora
+    });
+    if(pool.length > 1) pool = pool.filter(function(i){ return i.id !== pickedId; });
+    var it = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+    pickedId = it ? it.id : null;
+    document.getElementById('btnPickStart').hidden = !it;
+    document.getElementById('pickResult').innerHTML = it
+      ? (it.cover ? '<img src="' + escapeHtml(it.cover) + '" alt="">' : '') + '<div><strong>' + escapeHtml(it.title) + '</strong><div class="t-dates">' + escapeHtml((CATEGORIES[it.category] || CATEGORIES.outro).label) + '</div>' + storeLine(it) + '</div>'
+      : '<p>Nada pra sortear com esse filtro. Tente outro tipo ou inclua a Wishlist.</p>';
+  }
+  document.getElementById('btnPick').addEventListener('click', function(){
+    var sel = document.getElementById('pickCategory');
+    var keep = sel.value;
+    sel.innerHTML = '<option value="">Qualquer tipo</option>' + Object.keys(CATEGORIES).map(function(k){ return '<option value="' + k + '">' + CATEGORIES[k].icon + ' ' + CATEGORIES[k].label + '</option>'; }).join('');
+    sel.value = keep;
+    modalPick.hidden = false;
+    pickRandom();
+  });
+  document.getElementById('pickCategory').addEventListener('change', pickRandom);
+  document.getElementById('pickWishlist').addEventListener('change', pickRandom);
+  document.getElementById('btnPickAgain').addEventListener('click', pickRandom);
+  document.getElementById('btnPickStart').addEventListener('click', function(){
+    var it = consumoItems.find(function(i){ return i.id === pickedId; });
+    if(!it) return;
+    var prev = it.status;
+    it.status = 'andamento';
+    stampDates(it, prev);
+    saveConsumo(consumoItems);
+    renderConsumo();
+    modalPick.hidden = true;
+  });
+  modalPick.addEventListener('click', function(e){
+    if(e.target.closest('[data-close]') || e.target === modalPick) modalPick.hidden = true;
+  });
 
   document.getElementById('btnOpenHLTB').addEventListener('click', function(){
     var title = document.getElementById('fTitle').value.trim();
@@ -2832,6 +3031,7 @@
     var communityRating = communityRatingRaw !== '' ? parseFloat(communityRatingRaw) : null;
     var duration = formatDuration({ category: document.getElementById('fCategory').value, duration: document.getElementById('fDuration').value });
     var progressCurrent = parseInt(document.getElementById('fProgressCurrent').value, 10) || 0;
+    syncHltbTotal();
     var progressTotalRaw = document.getElementById('fProgressTotal').value;
     var progressTotal = progressTotalRaw ? parseInt(progressTotalRaw, 10) : null;
     var chaptersTotalRaw = document.getElementById('fChaptersTotal').value;
@@ -2866,6 +3066,9 @@
     var finishedAt = document.getElementById('fFinishedAt').value || '';
     var saga = document.getElementById('fSaga').value.trim();
     var aliases = parseAliases(document.getElementById('fAliases').value, title);
+    var price = document.getElementById('fPrice').value.trim();
+    var storeUrl = document.getElementById('fStoreUrl').value.trim();
+    var hours = category === 'jogo' ? hltbValues() : { main: null, extra: null, mode: 'main' };
     // desmarcar "Revisitando" numa obra que estava sendo revisitada = desistir da revisão: volta pra Terminei, sem contar
     var cancelRewatch = !!(existingItem && existingItem.rewatching && !rewatching);
     if(cancelRewatch && progressTotal && category !== 'jogo') progressCurrent = progressTotal;
@@ -2895,6 +3098,8 @@
         item.finishedAt = finishedAt;
         item.saga = saga;
         item.aliases = aliases;
+        item.price = price; item.storeUrl = storeUrl;
+        item.hltbMain = hours.main; item.hltbExtra = hours.extra; item.hltbMode = hours.mode;
         stampDates(item, prevStatusForm);
         if(formJustFinished) completeRewatch(item);
         item.releaseStatus = releaseStatus;
@@ -2929,6 +3134,11 @@
         finishedAt: finishedAt,
         saga: saga,
         aliases: aliases,
+        price: price,
+        storeUrl: storeUrl,
+        hltbMain: hours.main,
+        hltbExtra: hours.extra,
+        hltbMode: hours.mode,
         releaseStatus: releaseStatus,
         year: year,
         refLink: refLink,
@@ -3246,6 +3456,7 @@
     searchState.cat = cat;
     searchState.results = results;
     searchState.sagaName = sagaName || '';
+    document.getElementById('multiStatus').value = defaultStatus(cat);
     searchStatusEl.textContent = headerText;
     searchResultsEl.innerHTML = results.map(function(r, i){
       var icon = CATEGORIES[cat] ? CATEGORIES[cat].icon : '✨';
@@ -3343,37 +3554,93 @@
     };
   }
 
-  // Adiciona várias de uma vez: cada uma é enriquecida pelas funções por ID, uma por uma (respeita os limites das APIs)
-  document.getElementById('btnMultiAdd').addEventListener('click', async function(){
+  // Revisão antes de adicionar: status individual por obra (o do lote é só o ponto de partida)
+  var reviewEl = document.getElementById('multiReview');
+  var reviewList = [];
+
+  function closeReview(){
+    reviewEl.hidden = true;
+    reviewEl.innerHTML = '';
+    reviewList = [];
+    searchResultsEl.hidden = false;
+  }
+
+  document.getElementById('btnMultiAdd').addEventListener('click', function(){
     if(searchState.busy) return;
-    var idxs = checkedIdxs();
-    if(!idxs.length) return;
+    reviewList = checkedIdxs().map(function(i){ return searchState.results[i]; }).filter(Boolean);
+    if(!reviewList.length) return;
     var cat = searchState.cat;
-    var status = document.getElementById('multiStatus').value;
+    var batch = document.getElementById('multiStatus').value;
+    var options = document.getElementById('multiStatus').innerHTML;
+    reviewEl.innerHTML = reviewList.map(function(r, i){
+      var dup = findDuplicate(r.title, cat, r.extra && r.extra.refLink, null, r.altTitles);
+      return '<div class="review-row" data-i="' + i + '">' +
+        '<input type="checkbox" class="review-use"' + (dup ? ' disabled' : ' checked') + ' title="Incluir no lote">' +
+        '<span class="review-title">' + escapeHtml(r.title) + (r.extra && r.extra.year ? ' (' + r.extra.year + ')' : '') + (dup ? ' — <em>já está no acervo</em>' : '') + '</span>' +
+        (dup ? '' : '<select class="review-status">' + options + '</select>') +
+        (dup ? '' : '<details><summary>nota, ' + (cat === 'jogo' ? 'horas' : 'progresso') + ', datas e anotações</summary><div class="review-grid">' +
+          '<label>Sua nota<select class="rv-rating"><option value="">—</option>' + [5,4.5,4,3.5,3,2.5,2,1.5,1,0.5].map(function(n){ return '<option value="' + n + '">' + String(n).replace('.', ',') + ' ★</option>'; }).join('') + '</select></label>' +
+          '<label>' + escapeHtml((CATEGORIES[cat] || CATEGORIES.outro).currentLabel) + '<input type="number" min="0" class="rv-current"></label>' +
+          '<label>Comecei em<input type="date" class="rv-start"></label>' +
+          '<label>Terminei em<input type="date" class="rv-end"></label>' +
+          '<label class="wide">Anotações<textarea rows="2" class="rv-notes"></textarea></label>' +
+        '</div></details>') +
+      '</div>';
+    }).join('') +
+      '<div class="form-actions"><button type="button" class="btn-cancel" id="btnReviewBack">Voltar</button>' +
+      '<button type="button" class="btn-save" id="btnReviewConfirm">Adicionar</button></div>';
+    Array.prototype.forEach.call(reviewEl.querySelectorAll('.review-status'), function(sel){ sel.value = batch; });
+    reviewEl.hidden = false;
+    searchResultsEl.hidden = true;
+    multiBar.hidden = true;
+    searchStatusEl.textContent = 'Ajuste o status de cada obra e confirme.';
+  });
+
+  // cada obra é enriquecida pelas funções por ID, uma por uma (respeita os limites das APIs)
+  reviewEl.addEventListener('click', async function(e){
+    if(searchState.busy) return;
+    if(e.target.id === 'btnReviewBack'){ closeReview(); updateMultiBar(); searchStatusEl.textContent = ''; return; }
+    if(e.target.id !== 'btnReviewConfirm') return;
+    var chosen = [];
+    Array.prototype.forEach.call(reviewEl.querySelectorAll('.review-row'), function(row){
+      var use = row.querySelector('.review-use');
+      if(!use.checked || use.disabled) return;
+      var val = function(sel){ return row.querySelector(sel).value.trim(); };
+      chosen.push({ r: reviewList[parseInt(row.getAttribute('data-i'), 10)], status: val('.review-status'),
+        rating: val('.rv-rating'), current: val('.rv-current'), start: val('.rv-start'), end: val('.rv-end'), notes: val('.rv-notes') });
+    });
+    if(!chosen.length){ searchStatusEl.textContent = 'Nenhuma obra marcada.'; return; }
+    var cat = searchState.cat;
     var saga = multiSaga.value.trim();
-    var btn = this;
+    var btn = e.target;
     searchState.busy = true;
     btn.disabled = true;
     var added = 0, skipped = [];
     try{
-      for(var k = 0; k < idxs.length; k++){
-        var r = searchState.results[idxs[k]];
-        if(!r) continue;
+      for(var k = 0; k < chosen.length; k++){
+        var r = chosen[k].r;
         if(findDuplicate(r.title, cat, r.extra && r.extra.refLink, null, r.altTitles)){ skipped.push(r.title); continue; }
-        searchStatusEl.textContent = 'Adicionando ' + (k + 1) + '/' + idxs.length + ': ' + r.title + '…';
+        searchStatusEl.textContent = 'Adicionando ' + (k + 1) + '/' + chosen.length + ': ' + r.title + '…';
         var enriched = r;
         try{ enriched = await enrichResult(cat, r); }catch(err){ enriched = r; }
-        consumoItems.push(buildItemFromResult(cat, enriched, status, saga));
+        var c = chosen[k];
+        var item = buildItemFromResult(cat, enriched, c.status, saga);
+        if(c.rating) item.rating = parseFloat(c.rating);
+        if(c.current !== '') item.progressCurrent = Math.max(0, parseInt(c.current, 10) || 0); // vazio mantém o automático
+        item.startedAt = c.start;
+        item.finishedAt = c.end;
+        item.notes = c.notes;
+        consumoItems.push(item);
         added++;
       }
     } finally {
       searchState.busy = false;
-      btn.disabled = false;
       if(added){ saveConsumo(consumoItems); renderConsumo(); }
-      Array.prototype.forEach.call(searchResultsEl.querySelectorAll('.sri-check'), function(b){ b.checked = false; });
+      closeReview();
+      Array.prototype.forEach.call(searchResultsEl.querySelectorAll('.sri-check'), function(x){ x.checked = false; });
       updateMultiBar();
       searchStatusEl.textContent = '✓ ' + added + (added === 1 ? ' obra adicionada' : ' obras adicionadas') +
-        (skipped.length ? ' · ' + skipped.length + ' já existia' + (skipped.length === 1 ? '' : 'm') + ' no acervo e ' + (skipped.length === 1 ? 'foi pulada' : 'foram puladas') + ': ' + skipped.join(', ') : '') + '.';
+        (skipped.length ? ' · já no acervo e puladas: ' + skipped.join(', ') : '') + '.';
     }
   });
 
@@ -3391,7 +3658,7 @@
         searchStatusEl.textContent = 'Não achei outras obras dessa saga na fonte. Use as caixinhas pra marcar várias, ou o campo Saga.';
         return;
       }
-      renderSearchResults(cat, res.items, res.items.length + ' obra(s) da saga "' + res.name + '" — todas marcadas; desmarque o que não quiser e clique em "Adicionar selecionadas".', res.name, true);
+      renderSearchResults(cat, res.items, res.items.length + ' obra(s) da saga "' + res.name + '" — todas marcadas; desmarque o que não quiser e clique em "Revisar e adicionar".', res.name, true);
     }catch(err){
       searchStatusEl.textContent = 'Não consegui listar a saga agora (' + ((err && err.message) || 'erro de rede') + ').';
     } finally {
@@ -3409,6 +3676,7 @@
     searchResultsEl.innerHTML = '';
     searchState.results = []; searchState.sagaName = '';
     multiSaga.value = '';
+    closeReview();
     updateMultiBar();
 
     var searchFn = { serie: searchSerieUnified, filme: searchFilme, livro: searchOpenLibrary, hq: searchHQ, manga: searchManga, anime: searchAnime, jogo: searchJogo }[cat];
@@ -4242,6 +4510,7 @@
       document.getElementById('modalRefresh').hidden = true;
       document.getElementById('modalApis').hidden = true;
       document.getElementById('modalSagas').hidden = true;
+      document.getElementById('modalPick').hidden = true;
       closeSynopsisModal();
     }
   });
