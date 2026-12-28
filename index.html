@@ -782,9 +782,8 @@
   .tl-pill{ flex: 0 0 auto; position: relative; z-index: 1; background: #fbf6e8; border: 1px solid var(--parchment-shadow); border-radius: 20px; padding: 7px 14px; font-family: 'Cinzel', serif; font-weight: bold; font-size: 18px; color: inherit; cursor: pointer; }
   .tl-line{ flex: 1; position: relative; height: 12px; background: #5b7a3a; margin: 0 -2px; }
   .tl-line span{ position: absolute; left: 4px; right: 4px; bottom: 15px; text-align: center; font-size: 12px; line-height: 1.2; }
-  .st-tip{ position: fixed; z-index: 3000; max-width: min(520px, 90vw); max-height: 55vh; overflow: auto; background: #fbf6e8; color: #2a2118; border: 1px solid #b8922e; border-radius: 10px; padding: 8px 12px; font-size: 13.5px; line-height: 1.35; white-space: pre-line; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
-  .st-tip.multi{ columns: 2; width: 520px; }
-  @media (max-width: 720px){ .st-cards{ grid-template-columns: repeat(3, 1fr); } .st-grid{ grid-template-columns: 1fr; } .st-tip.multi{ columns: 1; } }
+  .st-tip{ position: fixed; z-index: 3000; max-width: min(520px, 90vw); max-height: 55vh; overflow-y: auto; overflow-x: hidden; overflow-wrap: anywhere; background: #fbf6e8; color: #2a2118; border: 1px solid #b8922e; border-radius: 10px; padding: 8px 12px; font-size: 13.5px; line-height: 1.35; white-space: pre-line; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+  @media (max-width: 720px){ .st-cards{ grid-template-columns: repeat(3, 1fr); } .st-grid{ grid-template-columns: 1fr; } }
   .alias-chips{ display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: -2px 0 6px; font-size: 12px; color: var(--ink-soft); }
   .alias-chips[hidden]{ display: none; }
   .alias-chip{
@@ -966,23 +965,81 @@
   .modal::before{ content:''; position:absolute; top:-3px; left:0; right:0; height:2.5px; background:linear-gradient(90deg,transparent,var(--gold),transparent); }
   .modal h2{ text-transform:uppercase; letter-spacing:2px; font-size:19px; }
   .synopsis-text{ font-family:'Crimson Text',serif; font-size:19px; line-height:1.55; }
+
+  /* ───── limpeza visual ───── */
+  .app-header{ display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; text-align: left; margin: 0 0 16px; padding: 14px 0 10px; border-bottom: 1px solid var(--line); }
+  .app-header h1{ font-size: 28px; letter-spacing: 4px; margin: 0; }
+  .app-header::after{ display: none; }
+  .app-header .main-tabs{ margin: 0; padding: 0; gap: 4px; border: none; }
+  .app-header .main-tab{ padding: 6px 12px; font-size: 12px; background: none; border: none; border-bottom: 2px solid transparent; border-radius: 0; box-shadow: none; transform: none; }
+  .app-header .main-tab.active{ border-bottom-color: var(--gold); color: var(--gold-hi); }
+  .head-actions{ margin-left: auto; display: flex; align-items: center; gap: 6px; }
+  .head-actions .user-bar{ position: relative; display: block; padding: 0; background: none; border: none; }
+  .head-actions .user-bar[hidden]{ display: none; }
+  .icon-btn{ width: 36px; height: 36px; font-size: 16px; cursor: pointer; background: none; color: var(--gold); border: 1px solid var(--line); border-radius: 4px; }
+  .refresh-pill{ font-size: 12px; color: var(--gold); cursor: pointer; }
+  .pop-menu{ position: absolute; right: 0; top: calc(100% + 4px); z-index: 60; min-width: 190px; background: #1a1610; border: 1px solid var(--gold); border-radius: 4px; padding: 4px; box-shadow: 0 8px 24px rgba(0,0,0,0.6); }
+  .pop-menu[hidden]{ display: none; }
+  .pop-menu button, .pop-menu a, .col-actions .pop-menu button, .plaque-actions .pop-menu button{ display: block; width: 100%; margin: 0; text-align: left; background: none; border: none; color: #d9cba6; font-family: 'Crimson Text', serif; font-size: 15px; letter-spacing: 0; text-transform: none; text-decoration: none; padding: 7px 10px; cursor: pointer; }
+  .pop-menu button:hover, .pop-menu a:hover{ background: #2a2418; color: var(--gold-hi); }
+  .pop-menu button:disabled{ opacity: 0.35; cursor: default; }
+  .pop-menu .danger{ color: #d98a7a; }
+  .pop-info{ font-size: 12px; color: #9a8a68; padding: 6px 10px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+  .cat-tabs{ flex-wrap: nowrap; overflow-x: auto; justify-content: safe center; margin-bottom: 10px; padding-bottom: 2px; scrollbar-width: thin; }
+  .cat-tab{ flex: 0 0 auto; border-radius: 20px; padding: 5px 12px; }
+  .shelf-bar{ display: flex; gap: 8px; margin-bottom: 8px; }
+  .shelf-bar .obras-search-input{ flex: 1; min-width: 0; margin: 0; }
+  .shelf-bar .btn-add{ margin: 0; white-space: nowrap; }
+  .filter-panel{ margin-bottom: 8px; }
+  .filter-panel .sort-controls{ display: flex; flex-wrap: wrap; gap: 6px; }
+  .filter-panel .sort-controls select{ flex: 1 1 150px; min-width: 0; }
+  .status-tabs{ display: flex; overflow-x: auto; gap: 2px; border-bottom: 1px solid var(--line); margin: 6px 0 4px; }
+  .status-tabs button{ flex: 0 0 auto; background: none; border: none; border-bottom: 2px solid transparent; cursor: pointer; padding: 8px 12px; color: #9a8a68; font-family: 'Cinzel', serif; font-size: 13px; }
+  .status-tabs button.active{ color: var(--gold-hi); border-bottom-color: var(--gold); }
+  .status-tabs small{ opacity: 0.65; }
+  .status-section > summary{ display: none; }
+  .table-wrap{ overflow: visible; }
+  table.obras-table.compact, table.obras-table.compact tbody{ display: block; width: 100%; border: none; background: none; }
+  table.obras-table.compact tbody tr{ display: grid; grid-template-columns: 46px 44px minmax(0,1fr) minmax(0,250px) 36px; align-items: center; gap: 12px; padding: 8px 6px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  table.obras-table.compact td{ display: block; padding: 0; border: none; min-width: 0; width: auto; text-align: left; }
+  table.obras-table.compact .num-input{ width: 44px; background: none; border-color: transparent; text-align: center; }
+  table.obras-table.compact .col-cover img, table.obras-table.compact .cover-placeholder{ width: 44px; height: 62px; object-fit: cover; font-size: 20px; }
+  table.obras-table.compact .t-title{ overflow-wrap: anywhere; }
+  table.obras-table.compact .col-state .t-store{ margin: 0; font-size: 14px; }
+  .start-btn{ background: none; border: 1px solid var(--line); border-radius: 4px; color: var(--gold); padding: 5px 12px; cursor: pointer; font-family: 'Cinzel', serif; font-size: 12px; }
+  .row-menu{ position: relative; }
+  .row-menu > summary{ list-style: none; cursor: pointer; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: var(--gold); border-radius: 4px; }
+  .row-menu > summary::-webkit-details-marker{ display: none; }
+  .row-menu > summary:hover{ background: #221e17; }
+  .link-btn{ align-self: flex-end; background: none; border: none; padding: 0; margin-bottom: 6px; cursor: pointer; font-family: 'Crimson Text', serif; font-size: 14px; color: var(--ink-soft); text-decoration: underline; }
+  #modalConsumo .modal-tabs{ display: none; }
+  .hint{ font-size: 13px; font-style: italic; color: var(--ink-soft); }
+  .hint summary{ list-style: none; cursor: pointer; font-style: normal; width: 20px; }
+  .hint summary::-webkit-details-marker{ display: none; }
+  .level-track{ display: flex; gap: 3px; align-items: center; }
+  .level-track .level-box{ flex: 1 1 0; min-width: 0; height: 10px; min-height: 0; padding: 0; font-size: 0; cursor: pointer; }
+  .level-track .level-box.filled{ background: var(--gold-dim); }
+  .level-track .level-box.current{ flex: 4 1 0; height: auto; padding: 4px 2px; font-size: 11px; background: var(--gold); color: #14110c; text-align: center; }
+  .plaque-actions{ display: flex; align-items: center; justify-content: space-between; }
+  .focus-mark{ margin-left: auto; color: var(--gold); }
+  .plaque{ overflow: visible; }
+  @media (max-width: 640px){
+    .app-header h1{ font-size: 22px; }
+    .app-header .main-tabs{ order: 3; width: 100%; }
+    .shelf-bar{ flex-wrap: wrap; }
+    .shelf-bar .obras-search-input{ flex-basis: 100%; }
+    .shelf-bar .btn-add{ margin-left: auto; }
+    table.obras-table.compact tbody tr{ grid-template-columns: 30px 44px minmax(0,1fr) 32px; gap: 4px 8px; }
+    table.obras-table.compact td.col-num{ grid-column: 1; grid-row: 1 / span 2; }
+    table.obras-table.compact td.col-cover{ grid-column: 2; grid-row: 1 / span 2; }
+    table.obras-table.compact td.col-title{ grid-column: 3; grid-row: 1; }
+    table.obras-table.compact td.col-actions{ grid-column: 4; grid-row: 1; }
+    table.obras-table.compact td.col-state{ grid-column: 3 / span 2; grid-row: 2; }
+    table.obras-table.compact .num-input{ width: 30px; padding: 2px 0; }
+  }
 </style>
 </head>
 <body>
-
-<div id="userBar" class="user-bar" hidden>
-  <span style="display:inline-flex;align-items:center;gap:5px;">
-    <span style="width:7px;height:7px;border-radius:50%;background:#6b8f4e;display:inline-block;"></span>
-    Conectado · <span id="codeLabel" style="letter-spacing:1px;"></span>
-  </span>
-  ·
-  <button id="btnDisconnect" type="button" class="user-link">Trocar código</button>
-  ·
-  <button id="btnApiSettings" type="button" class="user-link" title="Chaves TMDB e RAWG">⚙ Configurações de APIs</button>
-  ·
-  <button id="btnDownload" type="button" class="user-link" title="Baixa uma cópia do app em .html pra guardar na área de trabalho">⬇ Baixar app</button>
-  <button id="btnInstall" type="button" class="user-link" title="Instala como aplicativo, com ícone" hidden>📥 Instalar</button>
-</div>
 
 <div id="syncToast" class="sync-toast" hidden></div>
 
@@ -1022,13 +1079,28 @@
 <div class="wood-frame">
   <header class="app-header">
     <h1>Acervo</h1>
-    <p class="subtitle">um caderno de campo pras suas aventuras, obras e ofícios</p>
+    <nav class="main-tabs">
+      <button class="main-tab active" data-tab="consumo">The Shelf</button>
+      <button class="main-tab" data-tab="gerais">The Workshop</button>
+    </nav>
+    <div class="head-actions">
+      <span id="refreshPill" class="refresh-pill" hidden></span>
+      <button type="button" class="icon-btn" id="btnStats" title="Estatísticas e linha do tempo">📊</button>
+      <button type="button" class="icon-btn" id="btnPick" title="Sortear o que começar">🎲</button>
+      <div id="userBar" class="user-bar" hidden>
+        <button type="button" class="icon-btn" id="btnGear" title="Configurações">⚙</button>
+        <div id="gearMenu" class="pop-menu" hidden>
+          <div class="pop-info">● Conectado · <span id="codeLabel"></span></div>
+          <button type="button" id="btnRefreshAll" title="Busca na web dados atualizados de todas as obras">Atualizar dados</button>
+          <button type="button" id="btnSuggestSagas">Sugerir sagas</button>
+          <button type="button" id="btnApiSettings">Configurações de APIs</button>
+          <button type="button" id="btnDisconnect">Trocar código</button>
+          <button type="button" id="btnDownload" title="Baixa uma cópia do app em .html">Baixar app</button>
+          <button type="button" id="btnInstall" title="Instala como aplicativo" hidden>Instalar</button>
+        </div>
+      </div>
+    </div>
   </header>
-
-  <nav class="main-tabs">
-    <button class="main-tab active" data-tab="consumo">📖 The Shelf</button>
-    <button class="main-tab" data-tab="gerais">🛠️ The Workshop</button>
-  </nav>
 
   <main>
     <section id="tab-consumo" class="tab-panel active">
@@ -1046,17 +1118,12 @@
         <button class="cat-tab" data-cat="outro">Outro</button>
       </div>
 
-      <div class="search-box-row">
-        <input type="text" id="obrasSearchInput" class="obras-search-input" placeholder="🔍 Buscar no seu acervo...">
+      <div class="shelf-bar">
+        <input type="text" id="obrasSearchInput" class="obras-search-input" placeholder="Buscar no acervo...">
+        <button type="button" class="btn-ghost" id="btnFilters">Filtros<span id="filterCount"></span></button>
+        <button class="btn-add" id="btnAddConsumo">+ Nova Obra</button>
       </div>
-
-      <div class="toolbar">
-        <div class="toolbar-actions">
-        <button type="button" class="btn-ghost" id="btnRefreshAll" title="Busca na web dados atualizados (nota, sinopse, episódios, lançamento) de todas as obras">🔄 Atualizar dados</button>
-        <button type="button" class="btn-ghost" id="btnStats" title="Estatísticas e linha do tempo">📊 Estatísticas</button>
-        <button type="button" class="btn-ghost" id="btnPick" title="Escolhe uma obra aleatória pra você começar">🎲 Sortear</button>
-        <button type="button" class="btn-ghost" id="btnSuggestSagas" title="Agrupa obras parecidas (temporadas, volumes, filmes de uma franquia) numa saga">🔗 Sugerir sagas</button>
-        </div>
+      <div id="filterPanel" class="filter-panel" hidden>
         <div class="sort-controls">
           <select id="sagaFilter" hidden></select>
           <select id="genreFilter" hidden></select>
@@ -1073,7 +1140,6 @@
           </select>
           <button type="button" id="btnSortDir" title="Inverter ordem (crescente/decrescente)" style="font-family:'Cinzel',monospace;background:none;border:1px solid var(--parchment-shadow);border-radius:4px;padding:4px 9px;color:var(--ink-soft);cursor:pointer;margin-left:6px;">⬇</button>
         </div>
-        <button class="btn-add" id="btnAddConsumo">+ Nova Obra</button>
       </div>
 
       <div id="consumoSections"></div>
@@ -1104,6 +1170,7 @@
     </div>
 
     <div id="mtab-search" class="active">
+      <button type="button" class="link-btn" data-go="manual">Preencher manualmente →</button>
       <div class="search-row">
         <select id="searchCategory">
           <option value="serie">Séries</option>
@@ -1137,6 +1204,7 @@
 
     <form id="formConsumo" class="item-form active">
       <input type="hidden" id="fItemId">
+      <button type="button" class="link-btn" data-go="search">🔍 Buscar na web</button>
       <div class="fsec-tabs" role="tablist">
         <button type="button" class="fsec-tab active" data-fsec="geral">Geral</button>
         <button type="button" class="fsec-tab" data-fsec="progresso">Progresso</button>
@@ -1262,21 +1330,21 @@
 
       <input type="hidden" id="fReleaseStatus">
 
+      <details id="runsBox" class="runs-box">
+        <summary id="runsSummary">Histórico</summary>
       <div class="form-row">
         <div>
           <label>Vezes que revisitei</label>
           <input type="number" id="fRewatchCount" min="0" placeholder="0">
         </div>
         <div>
-          <label class="finish-flag" style="margin-top:24px;"><input type="checkbox" id="fRewatching"> 🔁 Revisitando agora</label>
+          <label class="finish-flag" style="margin-top:20px;"><input type="checkbox" id="fRewatching"> 🔁 Revisitando agora</label>
         </div>
       </div>
 
-      <details id="runsBox" class="runs-box">
-        <summary id="runsSummary">Histórico</summary>
         <div id="runsList"></div>
         <button type="button" class="mini-btn" id="btnAddRun">+ Adicionar passada</button>
-        <p class="search-status">A primeira da lista é a sua primeira vez. Datas aceitam ano (2014), mês/ano (03/2014) ou dia completo.</p>
+        <details class="hint"><summary title="Explicação">ⓘ</summary>A primeira da lista é a sua primeira vez. Datas aceitam ano (2014), mês/ano (03/2014) ou dia completo.</details>
       </details>
 
       <div>
@@ -1308,7 +1376,7 @@
           <input type="date" id="fReleaseDate">
         </div>
       </div>
-      <p class="search-status" style="margin: -4px 0 6px;">Se a data ainda for futura, a obra ganha um countdown e entra no aviso da Wishlist.</p>
+      <details class="hint"><summary title="Explicação">ⓘ</summary>Se a data ainda for futura, a obra ganha um countdown e entra no aviso da Wishlist.</details>
 
       <div>
         <label>Link de referência (opcional)</label>
@@ -1333,7 +1401,7 @@
         <label style="display:block;">Plataforma / onde</label>
         <input type="text" id="fPlatform" list="platformList" placeholder="ex: PC (Steam), Netflix, Físico">
         <datalist id="platformList"><option value="PC (Steam)"><option value="PC"><option value="PlayStation 5"><option value="PlayStation 4"><option value="Nintendo Switch"><option value="Xbox Series"><option value="Mobile"><option value="Netflix"><option value="Amazon Prime Video"><option value="Max"><option value="Disney Plus"><option value="Crunchyroll"><option value="Físico"><option value="E-book"><option value="Kindle"><option value="Audiolivro"></datalist>
-        <p class="search-status" style="margin:2px 0 0;">Streaming de filmes e séries: dados do TMDB / JustWatch.</p>
+        <details class="hint"><summary title="Explicação">ⓘ</summary>Streaming de filmes e séries: dados do TMDB / JustWatch.</details>
       </div>
 
       <div>
@@ -1809,7 +1877,18 @@
   }
 
   // ---------- state: filters ----------
-  var currentCat = 'todos';
+  var CATS_STORAGE = 'hobbydiario_cats', STATUS_TAB_STORAGE = 'hobbydiario_status_tab';
+  var currentCats = (function(){ try{ var a = JSON.parse(localStorage.getItem(CATS_STORAGE) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } })();
+  var TAB_ORDER = ['andamento', 'fila', 'wishlist', 'concluido', 'abandonado'];
+  var currentStatus = TAB_ORDER.indexOf(localStorage.getItem(STATUS_TAB_STORAGE)) !== -1 ? localStorage.getItem(STATUS_TAB_STORAGE) : 'andamento';
+  var suppressClickUntil = 0;
+  function syncCatChips(){
+    document.querySelectorAll('.cat-tab').forEach(function(b){
+      var c = b.getAttribute('data-cat');
+      b.classList.toggle('active', c === 'todos' ? !currentCats.length : currentCats.indexOf(c) !== -1);
+    });
+  }
+  syncCatChips();
   var currentSearch = '';
   var currentSort = 'ordem';
   var currentSortDir = 1;
@@ -1831,15 +1910,43 @@
   document.getElementById('catTabs').addEventListener('click', function(e){
     var btn = e.target.closest('.cat-tab');
     if(!btn) return;
-    document.querySelectorAll('.cat-tab').forEach(function(b){ b.classList.remove('active'); });
-    btn.classList.add('active');
-    currentCat = btn.getAttribute('data-cat');
+    var c = btn.getAttribute('data-cat'), i = currentCats.indexOf(c);
+    if(c === 'todos') currentCats = [];
+    else if(i === -1) currentCats.push(c);
+    else currentCats.splice(i, 1);
+    localStorage.setItem(CATS_STORAGE, JSON.stringify(currentCats));
+    syncCatChips();
     renderConsumo();
   });
 
   document.getElementById('sortSelect').addEventListener('change', function(e){
     currentSort = e.target.value;
     renderConsumo();
+  });
+
+  document.getElementById('btnFilters').addEventListener('click', function(){
+    var p = document.getElementById('filterPanel');
+    p.hidden = !p.hidden;
+  });
+  var gearMenu = document.getElementById('gearMenu');
+  document.getElementById('btnGear').addEventListener('click', function(){ gearMenu.hidden = !gearMenu.hidden; });
+  document.getElementById('refreshPill').addEventListener('click', function(e){ e.stopPropagation(); gearMenu.hidden = false; });
+  // o progresso do "Atualizar dados" continua visível com o menu fechado
+  new MutationObserver(function(){
+    var pill = document.getElementById('refreshPill');
+    pill.hidden = !refreshState.running;
+    pill.textContent = document.getElementById('btnRefreshAll').textContent;
+  }).observe(document.getElementById('btnRefreshAll'), { childList: true, characterData: true, subtree: true });
+  document.addEventListener('click', function(e){
+    if(e.target.id === 'refreshPill') return;
+    if(!gearMenu.hidden && (!e.target.closest('#userBar') || (e.target.closest('#gearMenu button') && e.target.id !== 'btnRefreshAll'))) gearMenu.hidden = true;
+    Array.prototype.forEach.call(document.querySelectorAll('details.row-menu[open]'), function(d){
+      if(!d.contains(e.target) || e.target.closest('.pop-menu')) d.open = false;
+    });
+  });
+  document.getElementById('modalConsumo').addEventListener('click', function(e){
+    var go = e.target.closest('[data-go]');
+    if(go) this.querySelector('.modal-tab[data-mtab="' + go.getAttribute('data-go') + '"]').click();
   });
 
   document.getElementById('btnSortDir').addEventListener('click', function(){
@@ -2328,64 +2435,64 @@
     return list;
   }
 
+  // Cada status mostra só o que importa nele; o resto fica no menu ⋯ ou dentro da obra
   function buildObraRowsHtml(list){
     return list.map(function(item, idx){
       var cat = CATEGORIES[item.category] || CATEGORIES.outro;
+      var id = item.id;
       var coverHtml = item.cover
         ? '<img src="' + escapeHtml(item.cover) + '" alt="" onerror="this.outerHTML=\'<div class=&quot;cover-placeholder&quot;>' + cat.icon + '</div>\'">'
         : '<div class="cover-placeholder">' + cat.icon + '</div>';
+      function act(a, label, extra){ return '<button type="button" data-act="' + a + '" data-id="' + id + '"' + (extra || '') + '>' + label + '</button>'; }
+      var cur = item.progressCurrent || 0;
+      var amount = item.progressTotal ? cur + ' / ' + item.progressTotal + ' ' + cat.unit + (item.progressTotal >= 2 ? 's' : '')
+        : (cur ? cur + ' ' + cat.unit + (cur >= 2 ? 's' : '') : '—');
 
-      var progressHtml = '';
-      if(item.progressTotal){
-        var pct = Math.min(100, Math.round((item.progressCurrent / item.progressTotal) * 100));
-        progressHtml =
-          '<div class="t-progress-row">' +
-            '<button data-act="dec" data-id="' + item.id + '" type="button">−</button>' +
-            '<div class="progress-bar-track"><div class="progress-bar-fill" style="width:' + pct + '%"></div></div>' +
-            '<button data-act="inc" data-id="' + item.id + '" type="button">+</button>' +
-          '</div>' +
-          '<div class="t-progress-label">' + (item.progressCurrent || 0) + ' / ' + item.progressTotal + ' ' + cat.unit + (item.progressTotal >= 2 ? 's' : '') + '</div>';
+      var sub = [cat.label];
+      if(item.saga) sub.push('◈ ' + escapeHtml(item.saga));
+      if(item.rewatching) sub.push('🔁 revisitando');
+      else if(item.rewatchCount) sub.push('↺ ' + item.rewatchCount + '×');
+
+      var state = '', extraLine = '';
+      if(item.status === 'andamento'){
+        var pct = item.progressTotal ? Math.min(100, Math.round(100 * cur / item.progressTotal)) : 0;
+        state = '<div class="t-progress-row">' + act('dec', '−') +
+          (item.progressTotal ? '<div class="progress-bar-track"><div class="progress-bar-fill" style="width:' + pct + '%"></div></div>' : '<span></span>') +
+          act('inc', '+') + '</div><div class="t-progress-label">' + amount + '</div>';
+      } else if(item.status === 'fila'){
+        state = act('start', '▶ Começar', ' class="start-btn"') + (cur ? '<div class="t-progress-label">' + amount + '</div>' : '');
+      } else if(item.status === 'wishlist'){
+        state = storeLine(item);
+      } else if(item.status === 'concluido'){
+        state = '<div class="col-rating">' + starButtons(id, item.rating) + '</div>';
+        if(datesLine(item)) state += '<div class="t-dates">' + escapeHtml(datesLine(item)) + '</div>';
       } else {
-        progressHtml =
-          '<div class="t-progress-row">' +
-            '<button data-act="dec" data-id="' + item.id + '" type="button">−</button>' +
-            '<span>' + (item.progressCurrent ? item.progressCurrent + ' ' + cat.unit + (item.progressCurrent >= 2 ? 's' : '') : '—') + '</span>' +
-            '<button data-act="inc" data-id="' + item.id + '" type="button">+</button>' +
-          '</div>';
+        state = '<div class="t-progress-label">parei em ' + amount + '</div>';
+        if(datesLine(item)) state += '<div class="t-dates">' + escapeHtml(datesLine(item)) + '</div>';
       }
+      var release = releaseTagText(item);
+      var url = storeLink(item);
 
-      var numControls =
-        '<div class="num-wrap" title="Posição fixa na seção. Segure a linha e arraste pra reordenar.">' +
-          '<input type="number" class="num-input" data-id="' + item.id + '" value="' + ((renderConsumo._rank || {})[item.id] || (idx + 1)) + '" min="1" max="' + ((renderConsumo._total || {})[item.status] || list.length) + '">' +
-          '<div class="num-arrows">' +
-            '<button data-act="up" data-id="' + item.id + '" type="button" title="Subir na sequência"' + (idx === 0 ? ' disabled' : '') + '>▲</button>' +
-            '<button data-act="down" data-id="' + item.id + '" type="button" title="Descer na sequência"' + (idx === list.length - 1 ? ' disabled' : '') + '>▼</button>' +
-          '</div>' +
-        '</div>';
+      var menu = act('edit', 'Editar') +
+        act('finish', item.status === 'concluido' ? 'Desmarcar Terminei' : 'Terminei') +
+        (item.status === 'concluido' && !item.rewatching ? act('rewatch', 'Revisitar') : '') +
+        (item.status === 'abandonado' || item.status === 'wishlist' ? act('start', 'Começar') : '') +
+        (isDetailClickable(item) ? act('synopsis', 'Sinopse') : '') +
+        (url ? '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener">Loja</a>' : '') +
+        act('up', 'Mover pra cima', idx === 0 ? ' disabled' : '') +
+        act('down', 'Mover pra baixo', idx === list.length - 1 ? ' disabled' : '');
 
       return (
-        '<tr data-id="' + item.id + '">' +
-          '<td class="col-num" data-label="Ordem">' + numControls + '</td>' +
-          '<td class="col-cover" data-label="Capa">' + coverHtml + '</td>' +
-          '<td class="col-title" data-label="Obra"><div class="t-title' + (isDetailClickable(item) ? ' has-sinopse' : '') + '"' + (isDetailClickable(item) ? ' data-act="synopsis" data-id="' + item.id + '" title="Ver detalhes"' : '') + '>' + escapeHtml(item.title) + (item.year ? ' <span class="t-year">(' + item.year + ')</span>' : '') + (isDetailClickable(item) ? ' <span class="t-synopsis-toggle">ⓘ</span>' : '') + '</div>' +
-            '<div class="t-cat">' + metaLine(item, cat) + '</div>' +
-            (releaseTagText(item) ? '<div class="t-release">' + escapeHtml(releaseTagText(item)) + '</div>' : '') +
-            (datesLine(item) ? '<div class="t-dates"' + ((item.rewatching || item.rewatchCount) ? ' title="Datas da primeira vez"' : '') + '>' + escapeHtml(datesLine(item)) + '</div>' : '') +
-            storeLine(item) +
+        '<tr data-id="' + id + '">' +
+          '<td class="col-num"><div class="num-wrap" title="Posição na seção. Segure a linha e arraste pra reordenar.">' +
+            '<input type="number" class="num-input" data-id="' + id + '" value="' + ((renderConsumo._rank || {})[id] || (idx + 1)) + '" min="1" max="' + ((renderConsumo._total || {})[item.status] || list.length) + '"></div></td>' +
+          '<td class="col-cover">' + coverHtml + '</td>' +
+          '<td class="col-title"><div class="t-title">' + escapeHtml(item.title) + '</div>' +
+            '<div class="t-cat">' + sub.join(' · ') + '</div>' +
+            (release ? '<div class="t-release">' + escapeHtml(release) + '</div>' : '') + extraLine +
           '</td>' +
-          '<td class="col-progress" data-label="Progresso">' + progressHtml + '</td>' +
-          '<td class="col-notes" data-label="Notas">' +
-            '<div class="col-community">' +
-              (item.communityRating != null ? '<span class="community-badge">' + item.communityRating.toFixed(1) + '/10</span>' : '<span class="community-badge empty">—</span>') +
-              (item.refLink ? ' <a href="' + escapeHtml(item.refLink) + '" target="_blank" rel="noopener" class="ref-link" title="Ver avaliação completa">↗</a>' : '') +
-            '</div>' +
-            '<div class="col-rating">' + starButtons(item.id, item.rating) + '</div>' +
-          '</td>' +
-          '<td class="col-actions" data-label="Ações">' +
-            '<button data-act="finish" data-id="' + item.id + '" type="button" class="flag-btn' + (item.status === 'concluido' ? ' on' : '') + '" title="' + (item.status === 'concluido' ? 'Clique pra desmarcar como terminada' : 'Marcar como terminada') + '">' + (item.status === 'concluido' ? '☑' : '☐') + ' Terminei</button>' +
-            (item.status === 'concluido' && !item.rewatching ? '<button data-act="rewatch" data-id="' + item.id + '" type="button" title="Revisitar esta obra">🔁</button>' : '') +
-            '<button data-act="edit" data-id="' + item.id + '" type="button">Editar</button>' +
-          '</td>' +
+          '<td class="col-state">' + state + '</td>' +
+          '<td class="col-actions"><details class="row-menu"><summary title="Mais ações">⋯</summary><div class="pop-menu">' + menu + '</div></details></td>' +
         '</tr>'
       );
     }).join('');
@@ -2398,9 +2505,11 @@
     renderReleaseBanner();
     refreshGenreFilter();
     refreshSagaFilter();
+    var active = (currentSaga ? 1 : 0) + (currentGenre ? 1 : 0) + (currentSort !== 'ordem' ? 1 : 0);
+    document.getElementById('filterCount').textContent = active ? ' (' + active + ')' : '';
 
     var filtered = consumoItems.filter(function(item){
-      var okCat = currentCat === 'todos' || item.category === currentCat;
+      var okCat = !currentCats.length || currentCats.indexOf(item.category) !== -1;
       var okSearch = !currentSearch || stripAccents([item.title, item.saga, item.platform].concat(item.aliases || []).join(' ').toLowerCase()).indexOf(stripAccents(currentSearch)) !== -1;
       var okGenre = !currentGenre || (currentGenre === '__rewatch__' ? !!item.rewatching : (item.genres || []).indexOf(currentGenre) !== -1);
       var okSaga = !currentSaga || item.saga === currentSaga;
@@ -2426,36 +2535,31 @@
       rk.forEach(function(it, i){ renderConsumo._rank[it.id] = i + 1; });
     });
 
-    container.innerHTML = SECTION_ORDER.map(function(status){
-      var list = sortItems(filtered.filter(function(i){ return i.status === status; }));
-      renderConsumo._visibleOrderByStatus[status] = list.map(function(i){ return i.id; });
+    var counts = {};
+    SECTION_ORDER.forEach(function(st){ counts[st] = filtered.filter(function(i){ return i.status === st; }).length; });
+    var filtering = currentSearch || currentGenre || currentSaga || currentCats.length;
+    // buscando/filtrando e a aba atual ficou vazia: mostra a primeira que tem resultado
+    var shown = (!counts[currentStatus] && filtering) ? TAB_ORDER.filter(function(st){ return counts[st]; })[0] : currentStatus;
+    var tabs = '<div class="status-tabs">' + TAB_ORDER.map(function(st){
+      return '<button type="button" data-status-tab="' + st + '"' + (st === shown ? ' class="active"' : '') + '>' + STATUS_LABELS[st] + ' <small>' + counts[st] + '</small></button>';
+    }).join('') + '</div>';
 
-      var bodyHtml = list.length
-        ? ('<div class="table-wrap"><table class="obras-table responsive-stack"><thead><tr>' +
-            '<th>Ordem</th><th>Capa</th><th>Obra</th><th>Progresso</th><th>Notas</th><th>Ações</th>' +
-          '</tr></thead><tbody>' + buildObraRowsHtml(list) + '</tbody></table></div>')
-        : '<p class="section-empty">Nada por aqui ainda.</p>';
-
-      var openAttr = sectionOpenState[status] ? ' open' : '';
-      return (
-        '<details class="status-section" data-status="' + status + '"' + openAttr + '>' +
-          '<summary>' + STATUS_LABELS[status] + ' <span class="section-count">(' + list.length + ')</span></summary>' +
-          bodyHtml +
-        '</details>'
-      );
-    }).join('');
+    var list = sortItems(filtered.filter(function(i){ return i.status === shown; }));
+    renderConsumo._visibleOrderByStatus[shown] = list.map(function(i){ return i.id; });
+    var bodyHtml = list.length
+      ? '<div class="table-wrap"><table class="obras-table compact"><tbody>' + buildObraRowsHtml(list) + '</tbody></table></div>'
+      : '<p class="section-empty">Nada por aqui ainda.</p>';
+    container.innerHTML = tabs + '<details class="status-section" data-status="' + shown + '" open><summary></summary>' + bodyHtml + '</details>';
   }
 
   var consumoSectionsEl = document.getElementById('consumoSections');
 
   document.getElementById('releaseBanner').addEventListener('click', function(e){
     if(!e.target.closest('[data-banner]')) return;
-    currentCat = 'todos';
+    currentCats = []; syncCatChips();
+    currentStatus = 'wishlist';
     currentSearch = '';
     document.getElementById('obrasSearchInput').value = '';
-    document.querySelectorAll('.cat-tab').forEach(function(b){
-      b.classList.toggle('active', b.getAttribute('data-cat') === 'todos');
-    });
     sectionOpenState.wishlist = true;
     renderConsumo();
     var sec = document.querySelector('#consumoSections details[data-status="wishlist"]');
@@ -2469,12 +2573,36 @@
   }, true);
 
   consumoSectionsEl.addEventListener('click', function(e){
+    var statusBtn = e.target.closest('[data-status-tab]');
+    if(statusBtn){
+      currentStatus = statusBtn.getAttribute('data-status-tab');
+      localStorage.setItem(STATUS_TAB_STORAGE, currentStatus);
+      renderConsumo();
+      return;
+    }
     var btn = e.target.closest('[data-act]');
-    if(!btn) return;
+    if(!btn){
+      // tocar na obra abre a edição
+      var row = e.target.closest('tbody tr[data-id]');
+      if(row && Date.now() > suppressClickUntil && !e.target.closest('button, input, select, a, label, details.row-menu, .col-rating')){
+        var tapped = consumoItems.find(function(i){ return i.id === row.getAttribute('data-id'); });
+        if(tapped) openConsumoModal(tapped);
+      }
+      return;
+    }
     var id = btn.getAttribute('data-id');
     var act = btn.getAttribute('data-act');
     var item = consumoItems.find(function(i){ return i.id === id; });
     if(!item) return;
+
+    if(act === 'start'){
+      var prevStart = item.status;
+      item.status = 'andamento';
+      stampDates(item, prevStart);
+      saveConsumo(consumoItems);
+      renderConsumo();
+      return;
+    }
 
     if(act === 'synopsis'){
       openSynopsisModal(id);
@@ -2656,7 +2784,7 @@
 
   consumoSectionsEl.addEventListener('pointerdown', function(e){
     if(e.pointerType === 'mouse' && e.button !== 0) return;
-    if(e.target.closest('button, input, select, textarea, a, label, [data-act], [data-id]:not(tr)')) return;
+    if(e.target.closest('button, input, select, textarea, a, label, summary, details.row-menu, [data-act], [data-id]:not(tr)')) return;
     var row = e.target.closest('tbody tr[data-id]');
     if(!row) return;
     cancelDrag();
@@ -2680,6 +2808,7 @@
     var dragId = drag.row && drag.row.getAttribute('data-id');
     var tgt = drag.targetRow, after = drag.after;
     cancelDrag();
+    if(wasActive) suppressClickUntil = Date.now() + 400;
     if(wasActive && dragId && tgt) dropReorder(dragId, tgt.getAttribute('data-id'), after);
   });
   document.addEventListener('pointercancel', cancelDrag);
@@ -2801,21 +2930,21 @@
 
       return (
         '<div class="plaque' + (h.focus ? ' is-focus' : '') + '">' +
-          '<div class="plaque-order-arrows">' +
-            '<button data-act="up" data-id="' + h.id + '" type="button" title="Subir"' + (idx === 0 ? ' disabled' : '') + '>▲</button>' +
-            '<button data-act="down" data-id="' + h.id + '" type="button" title="Descer"' + (idx === sorted.length - 1 ? ' disabled' : '') + '>▼</button>' +
-          '</div>' +
-          '<button type="button" class="plaque-focus-btn' + (h.focus ? ' active' : '') + '" data-act="focus" data-id="' + h.id + '" title="Marcar como foco atual">' + (h.focus ? '★' : '☆') + '</button>' +
-          '<div class="plaque-head"><span class="plaque-icon">' + escapeHtml(h.icon || '✨') + '</span><span class="plaque-name">' + escapeHtml(h.name) + '</span></div>' +
+          '<div class="plaque-head"><span class="plaque-icon">' + escapeHtml(h.icon || '✨') + '</span><span class="plaque-name">' + escapeHtml(h.name) + '</span>' + (h.focus ? '<span class="focus-mark" title="Foco atual">★</span>' : '') + '</div>' +
           '<div class="level-track">' + boxesHtml + '</div>' +
           statsHtml +
           nextHtml +
           logHtml +
           '<div class="plaque-actions">' +
             '<button data-act="addsession" data-id="' + h.id + '" type="button" class="primary">+ Sessão</button>' +
-            '<button data-act="togglelog" data-id="' + h.id + '" type="button">' + (expanded ? 'Ocultar log' : 'Ver log (' + sessions.length + ')') + '</button>' +
-            '<button data-act="edit" data-id="' + h.id + '" type="button">Editar</button>' +
-            '<button data-act="del" data-id="' + h.id + '" type="button" class="danger">Excluir</button>' +
+            '<details class="row-menu"><summary title="Mais ações">⋯</summary><div class="pop-menu">' +
+              '<button data-act="togglelog" data-id="' + h.id + '" type="button">' + (expanded ? 'Ocultar log' : 'Ver log (' + sessions.length + ')') + '</button>' +
+              '<button data-act="focus" data-id="' + h.id + '" type="button">' + (h.focus ? 'Tirar o foco' : 'Marcar como foco') + '</button>' +
+              '<button data-act="up" data-id="' + h.id + '" type="button"' + (idx === 0 ? ' disabled' : '') + '>Mover pra cima</button>' +
+              '<button data-act="down" data-id="' + h.id + '" type="button"' + (idx === sorted.length - 1 ? ' disabled' : '') + '>Mover pra baixo</button>' +
+              '<button data-act="edit" data-id="' + h.id + '" type="button">Editar</button>' +
+              '<button data-act="del" data-id="' + h.id + '" type="button" class="danger">Excluir</button>' +
+            '</div></details>' +
           '</div>' +
         '</div>'
       );
@@ -3344,7 +3473,7 @@
     hideStatTip();
     statTip = document.createElement('div');
     var text = el.getAttribute('data-tip');
-    statTip.className = 'st-tip' + (text.split('\n').length > 16 ? ' multi' : '');
+    statTip.className = 'st-tip';
     statTip.textContent = text;
     statTip.addEventListener('mouseenter', function(){ clearTimeout(statTipTimer); });
     statTip.addEventListener('mouseleave', function(){ statTipTimer = setTimeout(hideStatTip, 200); });
