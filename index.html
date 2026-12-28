@@ -153,9 +153,10 @@
   .toolbar .sort-controls{ display: flex; gap: 6px; flex: 1 1 340px; min-width: 0; justify-content: flex-end; }
   .toolbar .sort-controls select{ flex: 1 1 0; min-width: 0; max-width: 210px; }
   .toolbar .btn-add{ margin-left: auto; white-space: nowrap; }
-  .money{ display: flex; gap: 4px; }
-  .money select{ flex: 0 0 auto; width: auto; }
-  .item-form .money input{ flex: 1; min-width: 0; }
+  .money{ display: flex; gap: 4px; min-width: 0; }
+  .item-form .money select{ flex: 0 0 auto; width: auto; padding-right: 4px; }
+  .item-form .money input{ flex: 1 1 0; width: 100%; min-width: 0; }
+  .fsec .form-row > div{ flex: 1 1 0; min-width: 0; }
   select, .sort-controls select{
     font-family: 'Crimson Text', serif;
     background: var(--parchment);
@@ -747,18 +748,43 @@
   .run-row{ border: 1px solid var(--parchment-shadow); border-radius: 4px; padding: 6px 8px; margin: 8px 0; }
   .run-head{ display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
   .run-del{ background: none; border: none; cursor: pointer; color: var(--ink-soft); }
-  #statsBody h3{ font-family: 'Cinzel', monospace; font-size: 14px; margin: 14px 0 6px; }
-  .stat-row{ display: grid; grid-template-columns: minmax(80px, 120px) 1fr auto; gap: 8px; align-items: center; font-size: 14px; margin: 3px 0; }
-  .stat-bar{ display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: rgba(0,0,0,0.1); }
-  .stat-bar span{ display: block; height: 100%; }
-  .stat-legend{ display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; margin-bottom: 6px; }
-  .stat-legend i{ display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; }
-  .year-chart{ display: flex; align-items: flex-end; gap: 6px; overflow-x: auto; padding-bottom: 6px; min-height: 120px; }
-  .year-col{ flex: 0 0 46px; display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: none; cursor: pointer; font-family: 'Crimson Text', serif; font-size: 13px; color: inherit; }
-  .year-col i{ display: block; width: 24px; background: #b8922e; border-radius: 3px 3px 0 0; opacity: 0.55; }
-  .year-col.active i{ opacity: 1; }
-  .year-col.active{ font-weight: bold; }
-  .tl-item{ font-size: 14.5px; padding: 2px 0; }
+  #modalStats .modal{ width: calc(100vw - 32px); max-width: 1100px; max-height: 94vh; overflow-y: auto; }
+  .stats-head{ display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: flex-end; }
+  .item-form #statsCategory{ width: auto; font-size: 14px; padding: 4px 8px; }
+  #statsBody h3{ font-family: 'Cinzel', monospace; font-size: 13px; margin: 0 0 8px; }
+  .st-cards{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .st-card{ background: #fbf6e8; border-radius: 18px; padding: 8px 6px; text-align: center; cursor: default; font-weight: bold; }
+  .st-card b{ display: block; font-size: 24px; line-height: 1.15; }
+  .st-card small{ font-weight: normal; opacity: 0.75; }
+  .st-bar{ display: flex; height: 12px; border-radius: 6px; overflow: hidden; margin: 10px 0 14px; background: rgba(0,0,0,0.1); }
+  .st-bar span{ display: block; height: 100%; }
+  .st-tiles{ display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .st-tile{ flex: 1 1 120px; text-align: center; border: 1px solid var(--parchment-shadow); border-radius: 8px; padding: 8px; font-size: 13px; }
+  .st-tile b{ display: block; font-family: 'Cinzel', monospace; font-size: 24px; }
+  .st-grid{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .st-panel{ background: rgba(255,255,255,0.35); border-radius: 8px; padding: 10px 12px; }
+  .st-donut-wrap{ display: flex; gap: 14px; align-items: center; }
+  .st-donut{ width: 110px; height: 110px; flex: 0 0 auto; border-radius: 50%; position: relative; }
+  .st-donut::after{ content: attr(data-total); position: absolute; inset: 24px; border-radius: 50%; background: #f3e6c6; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; }
+  .st-legend{ font-size: 13.5px; min-width: 0; }
+  .st-legend div{ cursor: default; white-space: nowrap; }
+  .st-legend i{ display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
+  .st-hist{ display: flex; align-items: flex-end; gap: 4px; height: 110px; }
+  .st-hist > div{ flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; font-size: 11px; }
+  .st-hist i{ display: block; width: 100%; background: #b8922e; border-radius: 3px 3px 0 0; }
+  .stat-row{ display: grid; grid-template-columns: minmax(70px, 110px) 1fr auto; gap: 6px; align-items: center; font-size: 13.5px; margin: 2px 0; }
+  .stat-bar{ height: 8px; border-radius: 4px; overflow: hidden; background: rgba(0,0,0,0.1); }
+  .stat-bar span{ display: block; height: 100%; background: #4a7a8c; }
+  .tl-wrap{ position: relative; padding: 0 44px 20px; }
+  .tl-wrap svg{ position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 7 6; }
+  .tl-row{ display: flex; margin-top: 56px; }
+  .tl-node{ display: flex; align-items: center; min-width: 0; }
+  .tl-pill{ flex: 0 0 auto; position: relative; z-index: 1; background: #fbf6e8; border: 1px solid var(--parchment-shadow); border-radius: 20px; padding: 7px 14px; font-family: 'Cinzel', serif; font-weight: bold; font-size: 18px; color: inherit; cursor: pointer; }
+  .tl-line{ flex: 1; position: relative; height: 12px; background: #5b7a3a; margin: 0 -2px; }
+  .tl-line span{ position: absolute; left: 4px; right: 4px; bottom: 15px; text-align: center; font-size: 12px; line-height: 1.2; }
+  .st-tip{ position: fixed; z-index: 3000; max-width: min(520px, 90vw); max-height: 55vh; overflow: auto; background: #fbf6e8; color: #2a2118; border: 1px solid #b8922e; border-radius: 10px; padding: 8px 12px; font-size: 13.5px; line-height: 1.35; white-space: pre-line; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+  .st-tip.multi{ columns: 2; width: 520px; }
+  @media (max-width: 720px){ .st-cards{ grid-template-columns: repeat(3, 1fr); } .st-grid{ grid-template-columns: 1fr; } .st-tip.multi{ columns: 1; } }
   .alias-chips{ display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: -2px 0 6px; font-size: 12px; color: var(--ink-soft); }
   .alias-chips[hidden]{ display: none; }
   .alias-chip{
@@ -1115,6 +1141,7 @@
         <button type="button" class="fsec-tab active" data-fsec="geral">Geral</button>
         <button type="button" class="fsec-tab" data-fsec="progresso">Progresso</button>
         <button type="button" class="fsec-tab" data-fsec="detalhes">Detalhes</button>
+        <button type="button" class="fsec-tab" data-fsec="loja">Loja</button>
       </div>
       <div class="fsec active" data-fsec="geral">
       <div class="form-row">
@@ -1288,6 +1315,20 @@
         <input type="url" id="fRefLink" placeholder="https://...">
       </div>
 
+
+      <div>
+        <label>Gêneros (opcional, separados por vírgula)</label>
+        <input type="text" id="fGenres" placeholder="ex: Comédia, Romance">
+      </div>
+
+      <div>
+        <label>Sinopse</label>
+        <textarea id="fSinopse" placeholder="Preenche automático na busca, ou cola a sua"></textarea>
+      </div>
+
+      </div>
+
+      <div class="fsec" data-fsec="loja">
       <div>
         <label style="display:block;">Plataforma / onde</label>
         <input type="text" id="fPlatform" list="platformList" placeholder="ex: PC (Steam), Netflix, Físico">
@@ -1310,17 +1351,6 @@
         <input type="url" id="fStoreUrl" placeholder="vazio = busca automática pelo título">
         <button type="button" id="btnOpenStore" class="mini-btn">🛒 Abrir loja</button>
       </div>
-
-      <div>
-        <label>Gêneros (opcional, separados por vírgula)</label>
-        <input type="text" id="fGenres" placeholder="ex: Comédia, Romance">
-      </div>
-
-      <div>
-        <label>Sinopse</label>
-        <textarea id="fSinopse" placeholder="Preenche automático na busca, ou cola a sua"></textarea>
-      </div>
-
       </div>
 
       <div class="form-actions">
@@ -1467,11 +1497,13 @@
     <button class="modal-close" data-close type="button">&times;</button>
     <h2>Estatísticas</h2>
     <div class="item-form active">
-      <div class="fsec-tabs">
-        <button type="button" class="fsec-tab active" data-stab="geral">Visão geral</button>
-        <button type="button" class="fsec-tab" data-stab="tempo">Linha do tempo</button>
+      <div class="stats-head">
+        <div class="fsec-tabs">
+          <button type="button" class="fsec-tab active" data-stab="geral">Visão geral</button>
+          <button type="button" class="fsec-tab" data-stab="tempo">Linha do tempo</button>
+        </div>
+        <select id="statsCategory"></select>
       </div>
-      <select id="statsCategory"></select>
       <div id="statsBody"></div>
     </div>
   </div>
@@ -3194,94 +3226,156 @@
     var open = !runs[runs.length - 1].outcome;
     return total + ((open || !total) ? (item.progressCurrent || 0) : 0);
   }
-  function statRow(label, n, max, color, text){
-    return '<div class="stat-row"><span>' + escapeHtml(label) + '</span><div class="stat-bar"><span style="width:' + (max ? (100 * n / max) : 0) + '%;background:' + color + '"></span></div><span>' + text + '</span></div>';
+  var TYPE_COLORS = { filme: '#8b2e1f', serie: '#4a7a8c', anime: '#7a4a8c', jogo: '#5b7a3a', livro: '#8a6d3b', manga: '#c0682b', hq: '#2f6b6b', outro: '#777' };
+  var PLURAL = { filme: ['filme', 'filmes'], serie: ['série', 'séries'], anime: ['anime', 'animes'], jogo: ['jogo', 'jogos'], livro: ['livro', 'livros'], manga: ['mangá', 'mangás'], hq: ['HQ', 'HQs'], outro: ['outro', 'outros'] };
+  function countByType(list){
+    return Object.keys(CATEGORIES).map(function(k){ return { k: k, list: list.filter(function(i){ return i.category === k; }) }; })
+      .filter(function(c){ return c.list.length; }).sort(function(a, b){ return b.list.length - a.list.length; });
   }
+  function typeText(k, n){ return n + ' ' + (PLURAL[k] || PLURAL.outro)[n === 1 ? 0 : 1]; }
   function pct(n, total){ return total ? Math.round(100 * n / total) + '%' : '0%'; }
+  function tip(text){ return ' tabindex="0" data-tip="' + escapeHtml(text) + '"'; }
 
   function statsOverview(items){
     var total = items.length;
-    var html = '<h3>' + total + (total === 1 ? ' obra' : ' obras') + ' · por status</h3>';
-    STATUS_INFO.forEach(function(st){
-      var n = items.filter(function(i){ return i.status === st[0]; }).length;
-      html += statRow(st[1], n, total, st[2], n + ' · ' + pct(n, total));
-    });
+    var byStatus = STATUS_INFO.map(function(st){ return { st: st, list: items.filter(function(i){ return i.status === st[0]; }) }; });
 
-    var cats = Object.keys(CATEGORIES).map(function(k){ return { k: k, list: items.filter(function(i){ return i.category === k; }) }; })
-      .filter(function(c){ return c.list.length; }).sort(function(a, b){ return b.list.length - a.list.length; });
-    html += '<h3>Por tipo (e status dentro de cada um)</h3><div class="stat-legend">' +
-      STATUS_INFO.map(function(st){ return '<span><i style="background:' + st[2] + '"></i>' + st[1] + '</span>'; }).join('') + '</div>';
-    cats.forEach(function(c){
-      var bar = STATUS_INFO.map(function(st){
-        var n = c.list.filter(function(i){ return i.status === st[0]; }).length;
-        return n ? '<span style="width:' + (100 * n / c.list.length) + '%;background:' + st[2] + '" title="' + st[1] + ': ' + n + '"></span>' : '';
-      }).join('');
-      html += '<div class="stat-row"><span>' + CATEGORIES[c.k].icon + ' ' + escapeHtml(CATEGORIES[c.k].label) + '</span><div class="stat-bar">' + bar + '</div><span>' + c.list.length + ' · ' + pct(c.list.length, total) + '</span></div>';
-    });
+    var html = '<div class="st-cards">' + byStatus.map(function(x){
+      var detail = countByType(x.list).map(function(c){ return typeText(c.k, c.list.length); }).join('\n') || 'nenhuma obra';
+      return '<div class="st-card" style="color:' + x.st[2] + '"' + tip(detail) + '>' + x.st[1] + '<b>' + x.list.length + '</b><small>' + pct(x.list.length, total) + '</small></div>';
+    }).join('') + '</div>';
+    html += '<div class="st-bar">' + byStatus.map(function(x){
+      return x.list.length ? '<span style="width:' + (100 * x.list.length / total) + '%;background:' + x.st[2] + '"></span>' : '';
+    }).join('') + '</div>';
 
-    var rated = cats.map(function(c){
-      var r = c.list.filter(function(i){ return i.rating > 0; });
-      return { k: c.k, n: r.length, avg: r.length ? r.reduce(function(s, i){ return s + Number(i.rating); }, 0) / r.length : 0 };
-    }).filter(function(x){ return x.n; });
-    if(rated.length){
-      html += '<h3>Sua nota média</h3>' + rated.map(function(x){
-        return statRow(CATEGORIES[x.k].label, x.avg, 5, '#b8922e', x.avg.toFixed(1).replace('.', ',') + ' ★ (' + x.n + ')');
-      }).join('');
-    }
-
-    var sums = [['jogo', 'horas jogadas'], ['filme', 'minutos de filmes'], ['serie', 'episódios de séries'], ['anime', 'episódios de anime'], ['livro', 'páginas de livros'], ['hq', 'páginas de HQs'], ['manga', 'capítulos de mangá']]
+    var tiles = [['jogo', 'horas jogadas', 1], ['filme', 'horas de filmes', 60], ['serie', 'episódios de séries', 1], ['anime', 'episódios de anime', 1], ['livro', 'páginas de livros', 1], ['hq', 'páginas de HQs', 1], ['manga', 'capítulos de mangá', 1]]
       .map(function(p){
-        var n = items.filter(function(i){ return i.category === p[0]; }).reduce(function(s, i){ return s + consumedAmount(i); }, 0);
-        return n ? '<div class="tl-item"><strong>' + n.toLocaleString('pt-BR') + '</strong> ' + p[1] + '</div>' : '';
+        var n = Math.round(items.filter(function(i){ return i.category === p[0]; }).reduce(function(s, i){ return s + consumedAmount(i); }, 0) / p[2]);
+        return n ? '<div class="st-tile"><b>' + n.toLocaleString('pt-BR') + '</b>' + p[1] + '</div>' : '';
       }).join('');
-    if(sums) html += '<h3>Somando tudo</h3>' + sums;
+    if(tiles) html += '<div class="st-tiles">' + tiles + '</div>';
+
+    // rosca por tipo; status de cada tipo e nota média aparecem ao passar o mouse
+    var cats = countByType(items), acc = 0;
+    var stops = cats.map(function(c){
+      var from = acc; acc += 100 * c.list.length / total;
+      return (TYPE_COLORS[c.k] || '#777') + ' ' + from + '% ' + acc + '%';
+    }).join(', ');
+    var legend = cats.map(function(c){
+      var rated = c.list.filter(function(i){ return i.rating > 0; });
+      var detail = STATUS_INFO.map(function(st){
+        var n = c.list.filter(function(i){ return i.status === st[0]; }).length;
+        return n ? st[1] + ': ' + n : '';
+      }).filter(Boolean);
+      if(rated.length) detail.push('Nota média: ' + (rated.reduce(function(s, i){ return s + Number(i.rating); }, 0) / rated.length).toFixed(1).replace('.', ',') + ' ★');
+      return '<div' + tip(detail.join('\n')) + '><i style="background:' + (TYPE_COLORS[c.k] || '#777') + '"></i>' + escapeHtml(CATEGORIES[c.k].label) + ' · ' + c.list.length + ' (' + pct(c.list.length, total) + ')</div>';
+    }).join('');
+    html += '<div class="st-grid"><div class="st-panel"><h3>Por tipo</h3>' + (total ? '<div class="st-donut-wrap"><div class="st-donut" data-total="' + total + '" style="background:conic-gradient(' + stops + ')"></div><div class="st-legend">' + legend + '</div></div>' : '<p>Sem obras.</p>') + '</div>';
+
+    var scores = [1, 2, 3, 4, 5].map(function(n){
+      return items.filter(function(i){ var r = Number(i.rating) || 0; return r > 0 && Math.max(1, Math.ceil(r)) === n; }).length;
+    });
+    var maxScore = Math.max.apply(null, scores.concat([1]));
+    html += '<div class="st-panel"><h3>Suas notas</h3><div class="st-hist">' + scores.map(function(n, i){
+      return '<div' + tip(n + (n === 1 ? ' obra' : ' obras') + ' com até ' + (i + 1) + ' ★') + '><span>' + (n || '') + '</span><i style="height:' + Math.round(78 * n / maxScore) + 'px"></i><span>' + (i + 1) + '★</span></div>';
+    }).join('') + '</div></div>';
 
     var genres = {};
     items.forEach(function(i){ (i.genres || []).forEach(function(g){ genres[g] = (genres[g] || 0) + 1; }); });
-    var top = Object.keys(genres).sort(function(a, b){ return genres[b] - genres[a]; }).slice(0, 8);
-    if(top.length) html += '<h3>Gêneros mais frequentes</h3>' + top.map(function(g){ return statRow(g, genres[g], genres[top[0]], '#4a7a8c', genres[g]); }).join('');
+    var top = Object.keys(genres).sort(function(a, b){ return genres[b] - genres[a]; }).slice(0, 6);
+    html += '<div class="st-panel"><h3>Gêneros</h3>' + (top.length ? top.map(function(g){
+      return '<div class="stat-row"><span>' + escapeHtml(g) + '</span><div class="stat-bar"><span style="width:' + (100 * genres[g] / genres[top[0]]) + '%"></span></div><span>' + genres[g] + '</span></div>';
+    }).join('') : '<p>Sem gêneros.</p>') + '</div></div>';
     return html;
   }
 
   function statsTimeline(items){
-    var years = {}, undated = [];
+    var years = {};
     items.forEach(function(it){
       finishEvents(it).forEach(function(ev){
-        if(!ev.date){ undated.push({ it: it, ev: ev }); return; }
-        var y = ev.date.slice(0, 4);
+        var y = ev.date ? ev.date.slice(0, 4) : 'sem data';
         (years[y] = years[y] || []).push({ it: it, ev: ev });
       });
     });
-    var keys = Object.keys(years).sort();
-    if(undated.length){ keys.push('sem data'); years['sem data'] = undated; }
+    var keys = Object.keys(years).filter(function(k){ return k !== 'sem data'; }).sort();
+    if(years['sem data']) keys.push('sem data');
     if(!keys.length) return '<p>Nada terminado ainda com esse filtro.</p>';
-    if(!years[statsYear]) statsYear = keys.filter(function(k){ return k !== 'sem data'; }).pop() || 'sem data';
-    var max = Math.max.apply(null, keys.filter(function(k){ return k !== 'sem data'; }).map(function(k){ return years[k].length; }).concat([1]));
-    var html = '<div class="year-chart">' + keys.map(function(k){
-      var n = years[k].length, h = k === 'sem data' ? 4 : Math.max(4, Math.round(80 * n / max));
-      return '<button type="button" class="year-col' + (k === statsYear ? ' active' : '') + '" data-year="' + k + '"><span>' + n + '</span><i style="height:' + h + 'px"></i><span>' + k + '</span></button>';
-    }).join('') + '</div>';
 
-    var byMonth = {};
-    years[statsYear].forEach(function(e){
-      var m = e.ev.date.length >= 7 ? e.ev.date.slice(5, 7) : '';
-      (byMonth[m] = byMonth[m] || []).push(e);
+    var body = document.getElementById('statsBody');
+    var perRow = Math.max(2, Math.floor(((body.clientWidth || 900) - 88) / 210));
+    var nodes = keys.map(function(k){
+      var list = years[k].slice().sort(function(a, b){ return a.ev.date < b.ev.date ? -1 : 1; });
+      var types = countByType(list.map(function(e){ return e.it; }));
+      var summary = types.slice(0, 3).map(function(c){ return typeText(c.k, c.list.length); }).join(', ') + (types.length > 3 ? '…' : '');
+      var detail = types.map(function(c){
+        return (CATEGORIES[c.k].icon + ' ' + typeText(c.k, c.list.length)).toUpperCase() + '\n' +
+          list.filter(function(e){ return e.it.category === c.k; }).map(function(e){ return e.it.title + (e.ev.n ? ' ↺' : ''); }).join('\n');
+      }).join('\n');
+      return '<div class="tl-node" style="flex:0 0 ' + (100 / perRow) + '%"><button type="button" class="tl-pill"' + tip(detail) + '>' + k + '</button><div class="tl-line"><span>' + escapeHtml(summary) + '</span></div></div>';
     });
-    Object.keys(byMonth).sort().forEach(function(m){
-      if(statsYear !== 'sem data') html += '<h3>' + (m ? MONTHS[parseInt(m, 10) - 1] : 'sem mês') + '</h3>';
-      html += byMonth[m].sort(function(a, b){ return a.ev.date < b.ev.date ? -1 : 1; }).map(function(e){
-        var c = CATEGORIES[e.it.category] || CATEGORIES.outro;
-        return '<div class="tl-item">' + c.icon + ' ' + escapeHtml(e.it.title) + (e.ev.n ? ' <span title="Revisita">↺</span>' : '') + '</div>';
-      }).join('');
-    });
-    return html;
+    var rows = '';
+    for(var i = 0; i < nodes.length; i += perRow) rows += '<div class="tl-row">' + nodes.slice(i, i + perRow).join('') + '</div>';
+    return '<div class="tl-wrap"><svg aria-hidden="true"><path></path></svg>' + rows + '</div>';
   }
+
+  // linha tracejada do fim de uma fileira até o começo da próxima
+  function drawTimelineTurns(){
+    var wrap = document.querySelector('#statsBody .tl-wrap');
+    if(!wrap) return;
+    var box = wrap.getBoundingClientRect();
+    var rows = wrap.querySelectorAll('.tl-row'), d = '', k = 16;
+    for(var i = 0; i < rows.length - 1; i++){
+      var a = rows[i].querySelector('.tl-node:last-child .tl-line').getBoundingClientRect();
+      var b = rows[i + 1].querySelector('.tl-pill').getBoundingClientRect();
+      var x1 = a.right - box.left, y1 = a.top + a.height / 2 - box.top;
+      var x2 = b.left - box.left, y2 = b.top + b.height / 2 - box.top;
+      var ym = (y1 + y2) / 2, xr = x1 + 2 * k, xl = x2 - 2 * k;
+      d += 'M' + x1 + ' ' + y1 + 'H' + (xr - k) + 'Q' + xr + ' ' + y1 + ' ' + xr + ' ' + (y1 + k) + 'V' + (ym - k) + 'Q' + xr + ' ' + ym + ' ' + (xr - k) + ' ' + ym +
+        'H' + (xl + k) + 'Q' + xl + ' ' + ym + ' ' + xl + ' ' + (ym + k) + 'V' + (y2 - k) + 'Q' + xl + ' ' + y2 + ' ' + (xl + k) + ' ' + y2 + 'H' + x2;
+    }
+    wrap.querySelector('path').setAttribute('d', d);
+  }
+
+  // balão suspenso (mouse, teclado ou toque)
+  var statTip = null, statTipTimer = null;
+  function hideStatTip(){ if(statTip){ statTip.remove(); statTip = null; } }
+  function showStatTip(el){
+    clearTimeout(statTipTimer);
+    hideStatTip();
+    statTip = document.createElement('div');
+    var text = el.getAttribute('data-tip');
+    statTip.className = 'st-tip' + (text.split('\n').length > 16 ? ' multi' : '');
+    statTip.textContent = text;
+    statTip.addEventListener('mouseenter', function(){ clearTimeout(statTipTimer); });
+    statTip.addEventListener('mouseleave', function(){ statTipTimer = setTimeout(hideStatTip, 200); });
+    document.body.appendChild(statTip);
+    var r = el.getBoundingClientRect(), w = statTip.offsetWidth, h = statTip.offsetHeight;
+    var top = r.bottom + 6;
+    if(top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 6);
+    statTip.style.top = top + 'px';
+    statTip.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left)) + 'px';
+  }
+  (function(){
+    var m = document.getElementById('modalStats');
+    function target(e){ return e.target.closest ? e.target.closest('[data-tip]') : null; }
+    m.addEventListener('mouseover', function(e){ var el = target(e); if(el && !el.contains(e.relatedTarget)) showStatTip(el); });
+    m.addEventListener('mouseout', function(e){ var el = target(e); if(el && !el.contains(e.relatedTarget)) statTipTimer = setTimeout(hideStatTip, 200); });
+    m.addEventListener('focusin', function(e){ var el = target(e); if(el) showStatTip(el); });
+    m.addEventListener('click', function(e){ var el = target(e); if(el) showStatTip(el); else hideStatTip(); });
+    var resizeTimer = null;
+    window.addEventListener('resize', function(){
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function(){ if(!m.hidden) renderStats(); }, 200);
+    });
+  })();
 
   function renderStats(){
     var cat = document.getElementById('statsCategory').value;
     var items = consumoItems.filter(function(i){ return !cat || i.category === cat; });
     Array.prototype.forEach.call(modalStats.querySelectorAll('[data-stab]'), function(b){ b.classList.toggle('active', b.getAttribute('data-stab') === statsTab); });
+    hideStatTip();
     document.getElementById('statsBody').innerHTML = statsTab === 'tempo' ? statsTimeline(items) : statsOverview(items);
+    if(statsTab === 'tempo') drawTimelineTurns();
   }
   document.getElementById('btnStats').addEventListener('click', function(){
     var sel = document.getElementById('statsCategory');
@@ -3293,7 +3387,7 @@
   });
   document.getElementById('statsCategory').addEventListener('change', renderStats);
   modalStats.addEventListener('click', function(e){
-    if(e.target.closest('[data-close]') || e.target === modalStats){ modalStats.hidden = true; return; }
+    if(e.target.closest('[data-close]') || e.target === modalStats){ modalStats.hidden = true; hideStatTip(); return; }
     var tab = e.target.closest('[data-stab]');
     if(tab){ statsTab = tab.getAttribute('data-stab'); renderStats(); return; }
     var yr = e.target.closest('.year-col');
@@ -4947,6 +5041,7 @@
       document.getElementById('modalSagas').hidden = true;
       document.getElementById('modalPick').hidden = true;
       document.getElementById('modalStats').hidden = true;
+      hideStatTip();
       closeSynopsisModal();
     }
   });
