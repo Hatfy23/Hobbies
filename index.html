@@ -1174,6 +1174,7 @@
           <div class="pop-info">● Conectado · <span id="codeLabel"></span></div>
           <button type="button" id="btnRefreshAll" title="Busca na web dados atualizados de todas as obras">Atualizar dados</button>
           <button type="button" id="btnSuggestSagas">Sugerir sagas</button>
+          <button type="button" id="btnSheet">Planilha (importar/exportar)</button>
           <button type="button" id="btnApiSettings">Configurações de APIs</button>
           <button type="button" id="btnDisconnect">Trocar código</button>
           <button type="button" id="btnDownload" title="Baixa uma cópia do app em .html">Baixar app</button>
@@ -1641,6 +1642,20 @@
     <div class="form-actions">
       <button type="button" class="btn-save" data-close>Fechar</button>
     </div>
+  </div>
+</div>
+
+<div id="modalSheet" class="modal-overlay" hidden>
+  <div class="modal">
+    <button class="modal-close" data-close type="button">&times;</button>
+    <h2>Planilha</h2>
+    <p class="finish-sub">Exporte, edite no Excel e importe de volta. Célula vazia não altera nada. Não mexa na coluna ID.</p>
+    <div class="form-actions">
+      <button type="button" class="btn-cancel" id="btnSheetImport">Importar</button>
+      <button type="button" class="btn-save" id="btnSheetExport">Exportar</button>
+    </div>
+    <input type="file" id="sheetFile" accept=".xlsx" hidden>
+    <p class="finish-sub" id="sheetStatus"></p>
   </div>
 </div>
 
@@ -3655,6 +3670,147 @@
     if(yr){ statsYear = yr.getAttribute('data-year'); renderStats(); }
   });
 
+  // ---------- planilha (.xlsx): exportar, editar fora e importar em massa ----------
+  var SHEET_LIB = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+  var DATE_COLS = ['Começo ano', 'Começo mês', 'Começo dia', 'Fim ano', 'Fim mês', 'Fim dia'];
+  function sheetRow(item){
+    var r = (item.runs || [])[0] || { start: item.startedAt || '', end: item.finishedAt || '' };
+    var a = String(r.start || '').split('-'), b = String(r.end || '').split('-');
+    var game = item.category === 'jogo', miss = [];
+    if(item.status === 'concluido' && !r.end) miss.push('ano de término');
+    if(item.status === 'concluido' && !item.rating) miss.push('nota');
+    if(!item.platform) miss.push('plataforma');
+    if(game && item.hltbMain == null && item.hltbExtra == null) miss.push('horas pra zerar');
+    function n(v){ return v ? Number(v) : ''; }
+    function z(v){ return v == null ? '' : v; }
+    return {
+      'ID': item.id, 'Título': item.title, 'Tipo': (CATEGORIES[item.category] || CATEGORIES.outro).label, 'Falta': miss.join(', '),
+      'Status': STATUS_LABELS[item.status], 'Saga': item.saga || '', 'Plataforma': item.platform || '', 'Nota (0-5)': item.rating || '',
+      'Começo ano': n(a[0]), 'Começo mês': n(a[1]), 'Começo dia': n(a[2]), 'Fim ano': n(b[0]), 'Fim mês': n(b[1]), 'Fim dia': n(b[2]),
+      'Progresso': item.progressCurrent || '', 'Total': game ? '' : z(item.progressTotal),
+      'Horas história': z(item.hltbMain), 'Horas +extras': z(item.hltbExtra),
+      'Preço normal': item.price || '', 'Menor preço': item.lowPrice || '', 'Anotações': item.notes || ''
+    };
+  }
+  // aplica só o que foi preenchido E mudou; devolve { n: campos alterados, errors: [] }
+  function applySheetRow(item, row){
+    var before = sheetRow(item), changed = {}, errors = [];
+    Object.keys(before).forEach(function(k){
+      if(k === 'ID' || k === 'Falta' || k === 'Tipo') return;
+      var v = row[k] == null ? '' : String(row[k]).trim();
+      if(v !== '' && v !== String(before[k]).trim()) changed[k] = v;
+    });
+    function num(k, max){
+      if(!(k in changed)) return null;
+      var v = Number(changed[k].replace(',', '.'));
+      if(!(v >= 0) || (max && v > max)){ errors.push(k + ' inválido: ' + changed[k]); delete changed[k]; return null; }
+      return v;
+    }
+    var rating = num('Nota (0-5)', 5), progress = num('Progresso'), total = num('Total'), main = num('Horas história'), extra = num('Horas +extras');
+    var status = null;
+    if('Status' in changed){
+      status = TAB_ORDER.filter(function(s){ return STATUS_LABELS[s].toLowerCase() === changed.Status.toLowerCase(); })[0] || null;
+      if(!status){ errors.push('Status inválido: ' + changed.Status); delete changed.Status; }
+    }
+    var dates = {};
+    ['Começo', 'Fim'].forEach(function(p){
+      if(![' ano', ' mês', ' dia'].some(function(x){ return (p + x) in changed; })) return;
+      function cell(x){ return row[p + x] == null ? '' : String(row[p + x]).trim(); }
+      var y = cell(' ano'), m = cell(' mês'), d = cell(' dia');
+      var parsed = parsePartial(!m ? y : (d ? d + '/' + m + '/' + y : m + '/' + y));
+      if(!y || parsed === null){
+        errors.push(p + ' inválido (o ano é obrigatório)');
+        [' ano', ' mês', ' dia'].forEach(function(x){ delete changed[p + x]; });
+      } else dates[p] = parsed;
+    });
+
+    // histórico: nunca usa a data de hoje, só o que veio na planilha
+    if(status || Object.keys(dates).length){
+      var runs = ensureRuns(item);
+      if(status) item.status = status;
+      var outcome = item.status === 'concluido' ? 'terminei' : (item.status === 'abandonado' ? 'dropei' : '');
+      if(!runs.length && (outcome || Object.keys(dates).length)) runs.push(newRun(''));
+      var first = runs[0], last = runs[runs.length - 1];
+      if(status && outcome && last) last.outcome = outcome;
+      if(dates['Começo']) first.start = dates['Começo'];
+      if(dates['Fim']){ first.end = dates['Fim']; if(!first.outcome) first.outcome = outcome || 'terminei'; }
+      syncFirst(item);
+      if(status === 'concluido' && progress == null && item.category !== 'jogo' && item.progressTotal) item.progressCurrent = item.progressTotal;
+    }
+    if('Título' in changed) item.title = changed['Título'];
+    if('Saga' in changed) item.saga = changed.Saga;
+    if('Plataforma' in changed){ item.platform = changed.Plataforma; item.platformAuto = false; }
+    if('Anotações' in changed) item.notes = changed['Anotações'];
+    if(rating != null) item.rating = Math.round(rating * 2) / 2;
+    if(progress != null) item.progressCurrent = Math.round(progress);
+    if(total != null) item.progressTotal = Math.round(total);
+    if(main != null || extra != null){
+      if(main != null) item.hltbMain = Math.round(main);
+      if(extra != null) item.hltbExtra = Math.round(extra);
+      item.progressTotal = item.hltbMode === 'extra' && item.hltbExtra != null ? item.hltbExtra : (item.hltbMain != null ? item.hltbMain : item.hltbExtra);
+    }
+    [['Preço normal', 'price'], ['Menor preço', 'lowPrice']].forEach(function(p){
+      if(!(p[0] in changed)) return;
+      var m = parseMoney(changed[p[0]]);
+      if(m.val === ''){ errors.push(p[0] + ' inválido'); delete changed[p[0]]; return; }
+      item[p[1]] = fmtMoney(m.cur || (storeCountry() === 'DE' ? '€' : 'R$'), m.val);
+    });
+    return { n: Object.keys(changed).length, errors: errors };
+  }
+
+  function loadSheetLib(){
+    if(window.XLSX) return Promise.resolve();
+    return new Promise(function(ok, fail){
+      var sc = document.createElement('script');
+      sc.src = SHEET_LIB; sc.onload = ok;
+      sc.onerror = function(){ sc.remove(); fail(new Error('não consegui carregar o leitor de planilhas (sem internet?)')); };
+      document.head.appendChild(sc);
+    });
+  }
+  var modalSheet = document.getElementById('modalSheet');
+  var sheetStatus = document.getElementById('sheetStatus');
+  var sheetFile = document.getElementById('sheetFile');
+  document.getElementById('btnSheet').addEventListener('click', function(){ sheetStatus.textContent = ''; modalSheet.hidden = false; });
+  modalSheet.addEventListener('click', function(e){ if(e.target.closest('[data-close]') || e.target === modalSheet) modalSheet.hidden = true; });
+  document.getElementById('btnSheetImport').addEventListener('click', function(){ sheetFile.value = ''; sheetFile.click(); });
+  document.getElementById('btnSheetExport').addEventListener('click', function(){
+    sheetStatus.textContent = 'Gerando…';
+    loadSheetLib().then(function(){
+      var ws = XLSX.utils.json_to_sheet(consumoItems.map(sheetRow));
+      ws['!cols'] = [{ hidden: false, wch: 8 }, { wch: 40 }, { wch: 8 }, { wch: 28 }, { wch: 13 }, { wch: 22 }, { wch: 16 }];
+      ws['!autofilter'] = { ref: ws['!ref'] };
+      var wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Acervo');
+      XLSX.writeFile(wb, 'acervo-' + todayISO() + '.xlsx');
+      sheetStatus.textContent = '✓ ' + consumoItems.length + ' obras exportadas.';
+    }).catch(function(err){ sheetStatus.textContent = '⚠️ ' + err.message; });
+  });
+  sheetFile.addEventListener('change', function(){
+    var file = sheetFile.files[0];
+    if(!file) return;
+    sheetStatus.textContent = 'Lendo…';
+    Promise.all([loadSheetLib(), file.arrayBuffer()]).then(function(res){
+      var wb = XLSX.read(res[1]);
+      var rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+      var updates = [], fields = 0, errors = [];
+      rows.forEach(function(row){
+        var item = consumoItems.find(function(i){ return String(i.id) === String(row.ID); });
+        if(!item) return;
+        var copy = JSON.parse(JSON.stringify(item)); // só grava depois da confirmação
+        var out = applySheetRow(copy, row);
+        out.errors.forEach(function(x){ errors.push(item.title + ': ' + x); });
+        if(out.n){ updates.push([item, copy]); fields += out.n; }
+      });
+      var warn = errors.length ? '\n\nIgnorados (' + errors.length + '):\n' + errors.slice(0, 8).join('\n') : '';
+      if(!updates.length){ sheetStatus.textContent = 'Nada pra alterar.' + warn; return; }
+      if(!confirm(updates.length + ' obra(s), ' + fields + ' campo(s) serão alterados. Confirmar?' + warn)){ sheetStatus.textContent = 'Importação cancelada.'; return; }
+      updates.forEach(function(u){ Object.assign(u[0], u[1]); });
+      saveConsumo(consumoItems);
+      renderConsumo();
+      sheetStatus.textContent = '✓ ' + updates.length + ' obra(s) atualizada(s).';
+    }).catch(function(err){ sheetStatus.textContent = '⚠️ Não consegui importar: ' + err.message; });
+  });
+
   // ----- sortear -----
   var modalPick = document.getElementById('modalPick');
   var pickedId = null;
@@ -5319,6 +5475,7 @@
       document.getElementById('modalApis').hidden = true;
       document.getElementById('modalSagas').hidden = true;
       document.getElementById('modalPick').hidden = true;
+      document.getElementById('modalSheet').hidden = true;
       document.getElementById('modalStats').hidden = true;
       hideStatTip();
       closeSynopsisModal();
