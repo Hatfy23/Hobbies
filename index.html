@@ -1118,6 +1118,18 @@
     .item-form .fsec-tab{ padding: 6px 9px; font-size: 12px; letter-spacing: 0; }
     #formConsumo .fsec-tabs{ gap: 2px; }
   }
+  .rv-info{ flex-basis: 100%; padding-left: 24px; font-size: 12.5px; color: var(--ink-soft); }
+  .review-row > .review-grid{ flex-basis: 100%; padding-left: 24px; }
+  .rv-warn{ display: block; color: #8b2e1f; }
+  .search-row > *{ min-width: 0; }
+  .search-row input{ flex: 1 1 0; width: 100%; }
+  @media (max-width: 640px){
+    .search-row{ flex-wrap: wrap; }
+    .search-row select{ flex: 1 1 100%; }
+    .search-row button{ flex: 0 0 auto; }
+  }
+  .st-tile[data-tip]{ cursor: pointer; }
+  .load-more{ display: block; width: 100%; margin: 8px 0; padding: 8px; cursor: pointer; background: #fbf6e8; border: 1px dashed var(--parchment-shadow); border-radius: 4px; font-family: 'Cinzel', serif; font-size: 12px; color: var(--ink-soft); }
 </style>
 </head>
 <body>
@@ -1219,6 +1231,9 @@
             <option value="comunidade">Nota da comunidade</option>
             <option value="lancamento">Data de lançamento</option>
             <option value="saga">Saga (e lançamento)</option>
+            <option value="tempo">Tempo</option>
+            <option value="paginas">Páginas / capítulos</option>
+            <option value="revisitas">Revisitas</option>
             <option value="terminei">Quando terminei (1ª vez)</option>
             <option value="comecei">Quando comecei (1ª vez)</option>
             <option value="titulo">Título (A-Z)</option>
@@ -1358,6 +1373,10 @@
         </div>
       </div>
 
+      <div id="fWhenWrap" hidden>
+        <label id="fWhenLabel" style="display:block;">Terminei em</label>
+        <input type="text" id="fWhen" placeholder="ex: 2019, 03/2019 ou 02/03/2019">
+      </div>
       </div>
       <div class="fsec" data-fsec="progresso">
       <div class="form-row">
@@ -1604,7 +1623,7 @@
       </div>
       <div id="finishDateWrap">
         <label>Terminei em</label>
-        <input type="date" id="finishDate">
+        <input type="text" id="finishDate" placeholder="ex: 2019, 03/2019 ou 02/03/2019">
       </div>
       <label class="finish-flag">
         <input type="checkbox" id="finishFlag" checked>
@@ -1649,7 +1668,7 @@
   <div class="modal">
     <button class="modal-close" data-close type="button">&times;</button>
     <h2>Planilha</h2>
-    <p class="finish-sub">Exporte, edite no Excel e importe de volta. Célula vazia não altera nada. Não mexa na coluna ID.</p>
+    <p class="finish-sub">Exporte, edite no Excel e importe de volta. Célula vazia não altera nada. Obra nova: preencha Título e Tipo e deixe o ID vazio.</p>
     <div class="form-actions">
       <button type="button" class="btn-cancel" id="btnSheetImport">Importar</button>
       <button type="button" class="btn-save" id="btnSheetExport">Exportar</button>
@@ -2535,6 +2554,11 @@
         if(!b.releaseDate) return -1;
         return (a.releaseDate < b.releaseDate ? -1 : (a.releaseDate > b.releaseDate ? 1 : 0)) * currentSortDir;
       }
+      if(currentSort === 'tempo' || currentSort === 'paginas' || currentSort === 'revisitas'){
+        var va = sortAmount(a), vb = sortAmount(b);
+        if(!va !== !vb) return va ? -1 : 1; // sem valor vai pro fim
+        return (vb - va) * currentSortDir;   // maior primeiro; a seta inverte
+      }
       if(currentSort === 'terminei' || currentSort === 'comecei'){
         var fa = firstDate(a, currentSort), fb = firstDate(b, currentSort);
         if(!fa !== !fb) return fa ? -1 : 1;
@@ -2560,6 +2584,29 @@
   }
 
   // Cada status mostra só o que importa nele; o resto fica no menu ⋯ ou dentro da obra
+  // tempo/quantidade de uma obra terminada: filme em h/min, o resto na unidade da categoria
+  function doneAmount(item){
+    var n = item.progressCurrent || 0, cat = CATEGORIES[item.category] || CATEGORIES.outro;
+    if(item.category === 'filme' && n >= 60) return Math.floor(n / 60) + 'h' + (n % 60 ? ('0' + (n % 60)).slice(-2) : '');
+    return n + ' ' + cat.unit + (n >= 2 ? 's' : '');
+  }
+  function minutesSpent(item){
+    var c = item.category;
+    if(c === 'jogo') return consumedAmount(item) * 60;
+    if(c === 'filme') return consumedAmount(item);
+    if(c === 'serie' || c === 'anime') return consumedAmount(item) * (parseInt(item.duration, 10) || 0);
+    return 0;
+  }
+  function revisitCount(item){
+    var finished = (item.runs || []).filter(function(r){ return r.outcome === 'terminei'; }).length;
+    return Math.max(item.rewatchCount || 0, finished - 1, 0);
+  }
+  function sortAmount(item){
+    if(currentSort === 'tempo') return minutesSpent(item);
+    if(currentSort === 'revisitas') return revisitCount(item);
+    return ['livro', 'hq', 'manga'].indexOf(item.category) !== -1 ? (item.progressTotal || 0) : 0;
+  }
+  function fmtTime(min){ var h = Math.floor(min / 60); return h ? h.toLocaleString('pt-BR') + 'h' + (min % 60 ? ('0' + Math.round(min % 60)).slice(-2) : '') : Math.round(min) + ' min'; }
   function buildObraRowsHtml(list){
     return list.map(function(item, idx){
       var cat = CATEGORIES[item.category] || CATEGORIES.outro;
@@ -2576,6 +2623,9 @@
       if(item.saga) sub.push('◈ ' + escapeHtml(item.saga));
       if(item.rewatching) sub.push('🔁 revisitando');
       else if(item.rewatchCount) sub.push('↺ ' + item.rewatchCount + '×');
+      if(currentSort === 'tempo' && minutesSpent(item)) sub.push('⏱ ' + fmtTime(minutesSpent(item)));
+      if(currentSort === 'paginas' && sortAmount(item)) sub.push(item.progressTotal + (item.category === 'manga' ? ' capítulos' : ' páginas'));
+      if(currentSort === 'revisitas' && !item.rewatchCount && revisitCount(item)) sub.push('↺ ' + revisitCount(item) + '×');
 
       // informação do status fica logo abaixo do título; ações ficam juntas à direita
       var info = '';
@@ -2590,7 +2640,7 @@
       } else if(item.status === 'wishlist'){
         info = storeLine(item);
       } else if(item.status === 'concluido'){
-        info = '<div class="col-rating">' + starButtons(id, item.rating) + '</div>' + dates;
+        info = '<div class="col-rating">' + starButtons(id, item.rating) + '</div>' + (cur ? '<div class="t-progress-label">' + doneAmount(item) + '</div>' : '') + dates;
       } else {
         info = '<div class="t-progress-label">parei em ' + amount + '</div>' + dates;
       }
@@ -3228,6 +3278,7 @@
     document.getElementById('multiBar').hidden = true;
     document.getElementById('multiSaga').value = '';
     statusTouched = false;
+    whenTyped = false;
     platformTyped = false;
     document.getElementById('fPlatform').value = '';
     updateHltbMode();
@@ -3341,7 +3392,28 @@
     document.getElementById('fTotalWrap').hidden = isGame;
     applyDefaultStatus();
     applyDefaultPlatform();
+    updateWhen();
   }
+
+  // "quando", conforme o status; é a passada atual do histórico (a primeira, numa obra nova)
+  var whenTyped = false;
+  function updateWhen(){
+    var st = document.getElementById('fStatus').value;
+    var label = { concluido: 'Terminei em', andamento: 'Comecei em', abandonado: 'Parei em' }[st];
+    document.getElementById('fWhenWrap').hidden = !label;
+    if(!label) return;
+    document.getElementById('fWhenLabel').textContent = label;
+    if(whenTyped) return;
+    var rows = readRunRows(), last = rows[rows.length - 1], v = '';
+    if(last){
+      if(st === 'andamento' && !last.outcome) v = last.start;
+      if(st === 'concluido' && last.outcome === 'terminei') v = last.end;
+      if(st === 'abandonado' && last.outcome === 'dropei') v = last.end;
+    }
+    document.getElementById('fWhen').value = v;
+  }
+  document.getElementById('fStatus').addEventListener('change', function(){ whenTyped = false; updateWhen(); });
+  document.getElementById('fWhen').addEventListener('input', function(){ whenTyped = true; });
 
   var platformTyped = false;
   function applyDefaultPlatform(){
@@ -3512,6 +3584,10 @@
   function pct(n, total){ return total ? Math.round(100 * n / total) + '%' : '0%'; }
   function tip(text){ return ' tabindex="0" data-tip="' + escapeHtml(text) + '"'; }
 
+  function ranking(list){
+    var top = list.filter(function(i){ return minutesSpent(i) > 0; }).sort(function(a, b){ return minutesSpent(b) - minutesSpent(a); }).slice(0, 15);
+    return top.length ? 'MAIS TEMPO\n' + top.map(function(i, n){ return (n + 1) + '. ' + i.title + ' — ' + fmtTime(minutesSpent(i)); }).join('\n') : 'sem tempo registrado';
+  }
   function statsOverview(items){
     var total = items.length;
     var byStatus = STATUS_INFO.map(function(st){ return { st: st, list: items.filter(function(i){ return i.status === st[0]; }) }; });
@@ -3527,8 +3603,11 @@
     var tiles = [['jogo', 'horas jogadas', 1], ['filme', 'horas de filmes', 60], ['serie', 'episódios de séries', 1], ['anime', 'episódios de anime', 1], ['livro', 'páginas de livros', 1], ['hq', 'páginas de HQs', 1], ['manga', 'capítulos de mangá', 1]]
       .map(function(p){
         var n = Math.round(items.filter(function(i){ return i.category === p[0]; }).reduce(function(s, i){ return s + consumedAmount(i); }, 0) / p[2]);
-        return n ? '<div class="st-tile"><b>' + n.toLocaleString('pt-BR') + '</b>' + p[1] + '</div>' : '';
+        var timed = ['jogo', 'filme', 'serie', 'anime'].indexOf(p[0]) !== -1;
+        return n ? '<div class="st-tile"' + (timed ? tip(ranking(items.filter(function(i){ return i.category === p[0]; }))) : '') + '><b>' + n.toLocaleString('pt-BR') + '</b>' + p[1] + '</div>' : '';
       }).join('');
+    var allMin = items.reduce(function(s, i){ return s + minutesSpent(i); }, 0);
+    if(allMin) tiles = '<div class="st-tile"' + tip(ranking(items)) + '><b>' + Math.round(allMin / 60).toLocaleString('pt-BR') + '</b>horas no total</div>' + tiles;
     if(tiles) html += '<div class="st-tiles">' + tiles + '</div>';
 
     // rosca por tipo; status de cada tipo e nota média aparecem ao passar o mouse
@@ -3758,6 +3837,28 @@
     return { n: Object.keys(changed).length, errors: errors };
   }
 
+  // linha sem ID = obra nova (como se fosse adicionada à mão)
+  function newSheetItem(row, pending){
+    function cell(k){ return String(row[k] == null ? '' : row[k]).trim(); }
+    function norm(t){ return stripAccents(t.toLowerCase()); }
+    var title = cell('Título'), type = norm(cell('Tipo')).replace(/s$/, '');
+    var cat = Object.keys(CATEGORIES).filter(function(k){ return norm(CATEGORIES[k].label) === type || k === type; })[0];
+    if(!title) return null;
+    if(!cat) return { error: title + ': Tipo vazio ou inválido' };
+    if(findDuplicate(title, cat) || pending.some(function(p){ return p.category === cat && normTitle(p.title) === normTitle(title); })) return { error: title + ': já está no acervo' };
+    var item = {
+      id: uid(), title: title, category: cat, cover: '', status: defaultStatus(cat), communityRating: null, duration: '',
+      progressCurrent: 0, progressTotal: null, chaptersTotal: null, chaptersCurrent: null, volumesCurrent: null, volumesTotal: null,
+      genres: [], rewatching: false, rewatchCount: 0, startedAt: '', finishedAt: '', runs: [], saga: '', aliases: [],
+      platform: cat === 'jogo' ? 'PC (Steam)' : '', platformAuto: true, price: '', lowPrice: '', storeUrl: '',
+      hltbMain: null, hltbExtra: null, hltbMode: 'main', releaseStatus: null, year: null, refLink: '', sinopse: '',
+      releaseDate: null, notes: '', rating: 0, addedAt: Date.now(),
+      order: consumoItems.concat(pending).reduce(function(m, i){ return Math.max(m, i.order || 0); }, 0) + 1
+    };
+    var errors = applySheetRow(item, row).errors.map(function(x){ return title + ': ' + x; });
+    return { item: item, errors: errors };
+  }
+
   function loadSheetLib(){
     if(window.XLSX) return Promise.resolve();
     return new Promise(function(ok, fail){
@@ -3792,22 +3893,31 @@
     Promise.all([loadSheetLib(), file.arrayBuffer()]).then(function(res){
       var wb = XLSX.read(res[1]);
       var rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
-      var updates = [], fields = 0, errors = [];
+      var updates = [], fields = 0, errors = [], added = [];
       rows.forEach(function(row){
         var item = consumoItems.find(function(i){ return String(i.id) === String(row.ID); });
-        if(!item) return;
+        if(!item){
+          if(String(row.ID).trim() !== '') return; // ID que não existe mais: ignora
+          var created = newSheetItem(row, added);
+          if(!created) return;
+          if(created.error){ errors.push(created.error); return; }
+          added.push(created.item);
+          errors = errors.concat(created.errors);
+          return;
+        }
         var copy = JSON.parse(JSON.stringify(item)); // só grava depois da confirmação
         var out = applySheetRow(copy, row);
         out.errors.forEach(function(x){ errors.push(item.title + ': ' + x); });
         if(out.n){ updates.push([item, copy]); fields += out.n; }
       });
       var warn = errors.length ? '\n\nIgnorados (' + errors.length + '):\n' + errors.slice(0, 8).join('\n') : '';
-      if(!updates.length){ sheetStatus.textContent = 'Nada pra alterar.' + warn; return; }
-      if(!confirm(updates.length + ' obra(s), ' + fields + ' campo(s) serão alterados. Confirmar?' + warn)){ sheetStatus.textContent = 'Importação cancelada.'; return; }
+      if(!updates.length && !added.length){ sheetStatus.textContent = 'Nada pra alterar.' + warn; return; }
+      if(!confirm(added.length + ' obra(s) nova(s); ' + updates.length + ' obra(s) alterada(s), ' + fields + ' campo(s). Confirmar?' + warn)){ sheetStatus.textContent = 'Importação cancelada.'; return; }
       updates.forEach(function(u){ Object.assign(u[0], u[1]); });
+      Array.prototype.push.apply(consumoItems, added);
       saveConsumo(consumoItems);
       renderConsumo();
-      sheetStatus.textContent = '✓ ' + updates.length + ' obra(s) atualizada(s).';
+      sheetStatus.textContent = '✓ ' + added.length + ' obra(s) criada(s), ' + updates.length + ' atualizada(s).';
     }).catch(function(err){ sheetStatus.textContent = '⚠️ Não consegui importar: ' + err.message; });
   });
 
@@ -3959,6 +4069,17 @@
     var prevStatusForm = existingItem ? existingItem.status : null;
     var formRuns = readRuns();
     if(!formRuns){ showFormSection('progresso'); document.getElementById('runsBox').open = true; alert('Data inválida no histórico. Use 2014, 03/2014 ou 02/03/2014.'); return; }
+    var stNow = document.getElementById('fStatus').value;
+    var want = stNow === 'concluido' ? 'terminei' : (stNow === 'abandonado' ? 'dropei' : '');
+    if(whenTyped && !document.getElementById('fWhenWrap').hidden){
+      var when = parsePartial(document.getElementById('fWhen').value);
+      if(when === null){ showFormSection('geral'); alert('Data inválida. Use 2019, 03/2019 ou 02/03/2019.'); return; }
+      var cur = formRuns[formRuns.length - 1];
+      if(!cur || (cur.outcome && cur.outcome !== want)){ cur = newRun(''); formRuns.push(cur); }
+      if(want){ cur.outcome = want; cur.end = when; } else { cur.outcome = ''; cur.start = when; }
+    } else if(!document.getElementById('fItemId').value && want === 'terminei' && !formRuns.length){
+      var blank = newRun(''); blank.outcome = want; formRuns.push(blank); // obra antiga: sem data, nunca "hoje"
+    }
     var firstRun = formRuns[0];
     var startedAt = firstRun ? fullDate(firstRun.start) : '';
     var finishedAt = (firstRun && firstRun.outcome === 'terminei') ? fullDate(firstRun.end) : '';
@@ -3972,6 +4093,7 @@
     // desmarcar "Revisitando" numa obra que estava sendo revisitada = desistir da revisão: volta pra Terminei, sem contar
     var cancelRewatch = !!(existingItem && existingItem.rewatching && !rewatching);
     if(cancelRewatch && progressTotal && category !== 'jogo') progressCurrent = progressTotal;
+    if(!document.getElementById('fItemId').value && status === 'concluido' && !progressCurrent && progressTotal && category !== 'jogo') progressCurrent = progressTotal;
     var formJustFinished = !cancelRewatch && crossedFinish(status, prevProgress, progressCurrent, progressTotal);
     status = (cancelRewatch || formJustFinished) ? 'concluido' : autoStatus(status, progressCurrent, rewatching);
     var targetId = id || uid();
@@ -4063,7 +4185,7 @@
     renderConsumo();
     closeConsumoModal();
     if(!id) fetchPriceNow([consumoItems[consumoItems.length - 1]]);
-    if(formJustFinished) openFinishModal(targetId);
+    if(formJustFinished && document.getElementById('fStatus').value !== 'concluido') openFinishModal(targetId); // já perguntado no formulário
   });
 
   document.getElementById('btnDeleteConsumo').addEventListener('click', function(){
@@ -4400,6 +4522,7 @@
 
   searchResultsEl.addEventListener('click', function(e){
     if(e.target.classList.contains('sri-check')){ updateMultiBar(); return; }
+    if(e.target.classList.contains('load-more')){ loadMore(e.target); return; }
     var sb = e.target.closest('.sri-saga');
     if(sb){ e.stopPropagation(); loadSaga(parseInt(sb.getAttribute('data-idx'), 10)); return; }
     var el = e.target.closest('.search-result-item');
@@ -4490,14 +4613,19 @@
         '<input type="checkbox" class="review-use"' + (dup ? ' disabled' : ' checked') + ' title="Incluir no lote">' +
         '<span class="review-title">' + escapeHtml(r.title) + (r.extra && r.extra.year ? ' (' + r.extra.year + ')' : '') + (dup ? ' — <em>já está no acervo</em>' : '') + '</span>' +
         (dup ? '' : '<select class="review-status">' + options + '</select>') +
-        (dup ? '' : '<details><summary>nota, ' + (cat === 'jogo' ? 'horas' : 'progresso') + ', datas e anotações</summary><div class="review-grid">' +
-          '<label>Sua nota<select class="rv-rating"><option value="">—</option>' + [5,4.5,4,3.5,3,2.5,2,1.5,1,0.5].map(function(n){ return '<option value="' + n + '">' + String(n).replace('.', ',') + ' ★</option>'; }).join('') + '</select></label>' +
-          '<label>' + escapeHtml((CATEGORIES[cat] || CATEGORIES.outro).currentLabel) + '<input type="number" min="0" class="rv-current"></label>' +
+        (dup ? '' : '<div class="rv-info">buscando dados…</div><div class="review-grid">' +
+          '<label data-for="concluido">Terminei em<input type="text" class="rv-end rv-done" placeholder="ex: 2019 ou 03/2019"></label>' +
+          '<label data-for="concluido">Sua nota<select class="rv-rating"><option value="">—</option>' + [5,4.5,4,3.5,3,2.5,2,1.5,1,0.5].map(function(n){ return '<option value="' + n + '">' + String(n).replace('.', ',') + ' ★</option>'; }).join('') + '</select></label>' +
+          '<button type="button" class="mini-btn rv-release" data-for="concluido" hidden>Vi no lançamento</button>' +
+          '<label data-for="andamento">Comecei em<input type="text" class="rv-start" placeholder="ex: 2019 ou 03/2019"></label>' +
+          '<label data-for="abandonado">Parei em<input type="text" class="rv-end" placeholder="ex: 2019 ou 03/2019"></label>' +
+          '<label data-for="andamento abandonado">' + escapeHtml((CATEGORIES[cat] || CATEGORIES.outro).currentLabel) + '<input type="number" min="0" class="rv-current"></label>' +
+          '<label data-for="wishlist">Preço<input type="text" class="rv-price" placeholder="ex: 59,90"></label>' +
+        '</div>' +
+        '<details><summary>mais</summary><div class="review-grid">' +
           (cat === 'jogo'
             ? '<label>Horas: história<input type="number" min="0" class="rv-hmain"></label><label>Horas: + extras<input type="number" min="0" class="rv-hextra"></label><a class="wide" href="https://howlongtobeat.com/?q=' + encodeURIComponent(r.title) + '" target="_blank" rel="noopener">⏱ Ver tempo no HowLongToBeat</a>'
             : '<label>' + escapeHtml((CATEGORIES[cat] || CATEGORIES.outro).totalLabel || 'Total') + '<input type="number" min="0" class="rv-total" placeholder="automático"></label>') +
-          '<label>Comecei em<input type="date" class="rv-start"></label>' +
-          '<label>Terminei em<input type="date" class="rv-end"></label>' +
           '<label class="wide">Plataforma / onde<input type="text" class="rv-platform" list="platformList" placeholder="automático"></label>' +
           '<label class="wide">Anotações<textarea rows="2" class="rv-notes"></textarea></label>' +
         '</div></details>') +
@@ -4507,9 +4635,65 @@
       '<button type="button" class="btn-save" id="btnReviewConfirm">Adicionar</button></div>';
     Array.prototype.forEach.call(reviewEl.querySelectorAll('.review-status'), function(sel){ sel.value = batch; });
     reviewEl.hidden = false;
+    Array.prototype.forEach.call(reviewEl.querySelectorAll('.review-row'), toggleReviewFields);
+    loadReviewInfo(cat);
     searchResultsEl.hidden = true;
     multiBar.hidden = true;
     searchStatusEl.textContent = 'Ajuste o status de cada obra e confirme.';
+  });
+
+  function toggleReviewFields(row){
+    var sel = row.querySelector('.review-status');
+    if(!sel) return;
+    Array.prototype.forEach.call(row.querySelectorAll('[data-for]'), function(el){
+      el.hidden = el.getAttribute('data-for').split(' ').indexOf(sel.value) === -1 || (el.classList.contains('rv-release') && !row.getAttribute('data-release'));
+    });
+    checkReviewDate(row);
+  }
+  // total e lançamento aparecem antes de adicionar
+  async function loadReviewInfo(cat){
+    var list = reviewList;
+    for(var i = 0; i < list.length; i++){
+      if(reviewList !== list || searchState.busy) return;
+      var row = reviewEl.querySelector('.review-row[data-i="' + i + '"]');
+      if(!row || !row.querySelector('.rv-info')) continue;
+      var r = list[i];
+      try{ r = await enrichResult(cat, r); r._enriched = true; list[i] = r; }catch(e){}
+      if(reviewList !== list) return;
+      var ex = r.extra || {}, unit = (CATEGORIES[cat] || CATEGORIES.outro).unit, info = [];
+      if(ex.total) info.push(ex.total + ' ' + unit + (ex.total >= 2 ? 's' : ''));
+      if(ex.volumesTotal) info.push(ex.volumesTotal + ' volumes');
+      if(ex.duration) info.push(ex.duration);
+      var rel = ex.releaseDate || (ex.year ? String(ex.year) : '');
+      if(rel){ info.push('lançado em ' + fmtPartial(rel)); row.setAttribute('data-release', rel); }
+      row.querySelector('.rv-info').textContent = info.join(' · ') || 'sem total nem lançamento na fonte';
+      toggleReviewFields(row);
+    }
+  }
+  function checkReviewDate(row){
+    var input = row.querySelector('.rv-done'), rel = row.getAttribute('data-release') || '';
+    if(!input) return;
+    var d = parsePartial(input.value);
+    var n = d ? Math.min(d.length, rel.length) : 0;
+    var msg = d === null ? 'data inválida' : (n && d.slice(0, n) < rel.slice(0, n) ? 'antes do lançamento?' : '');
+    input.style.borderColor = msg ? '#8b2e1f' : '';
+    input.title = msg;
+    var warn = row.querySelector('.rv-warn');
+    if(!warn){ warn = document.createElement('small'); warn.className = 'rv-warn'; input.parentNode.appendChild(warn); }
+    warn.textContent = msg;
+  }
+  reviewEl.addEventListener('change', function(e){
+    var row = e.target.closest('.review-row');
+    if(row && e.target.classList.contains('review-status')) toggleReviewFields(row);
+  });
+  reviewEl.addEventListener('input', function(e){
+    if(e.target.classList.contains('rv-done')) checkReviewDate(e.target.closest('.review-row'));
+  });
+  reviewEl.addEventListener('click', function(e){
+    if(!e.target.classList.contains('rv-release')) return;
+    var row = e.target.closest('.review-row'), rel = row.getAttribute('data-release');
+    row.querySelector('.rv-done').value = fmtPartial(rel.slice(0, 7)); // mês e ano do lançamento
+    checkReviewDate(row);
   });
 
   // cada obra é enriquecida pelas funções por ID, uma por uma (respeita os limites das APIs)
@@ -4521,11 +4705,17 @@
     Array.prototype.forEach.call(reviewEl.querySelectorAll('.review-row'), function(row){
       var use = row.querySelector('.review-use');
       if(!use.checked || use.disabled) return;
-      var val = function(sel){ var el = row.querySelector(sel); return el ? el.value.trim() : ''; };
+      var val = function(sel){ var el = Array.prototype.filter.call(row.querySelectorAll(sel), function(x){ return !x.closest('[hidden]'); })[0]; return el ? el.value.trim() : ''; };
       chosen.push({ r: reviewList[parseInt(row.getAttribute('data-i'), 10)], status: val('.review-status'),
-        rating: val('.rv-rating'), current: val('.rv-current'), start: val('.rv-start'), end: val('.rv-end'), notes: val('.rv-notes'), platform: val('.rv-platform'), total: val('.rv-total'), hmain: val('.rv-hmain'), hextra: val('.rv-hextra') });
+        rating: val('.rv-rating'), current: val('.rv-current'), start: val('.rv-start'), end: val('.rv-end'), notes: val('.rv-notes'), platform: val('.rv-platform'), total: val('.rv-total'), hmain: val('.rv-hmain'), hextra: val('.rv-hextra'), price: val('.rv-price') });
     });
     if(!chosen.length){ searchStatusEl.textContent = 'Nenhuma obra marcada.'; return; }
+    var badDate = false;
+    chosen.forEach(function(c){
+      c.start = parsePartial(c.start); c.end = parsePartial(c.end);
+      if(c.start === null || c.end === null) badDate = true;
+    });
+    if(badDate){ searchStatusEl.textContent = 'Há uma data inválida. Use 2019, 03/2019 ou 02/03/2019.'; return; }
     var cat = searchState.cat;
     var saga = multiSaga.value.trim();
     var btn = e.target;
@@ -4538,7 +4728,7 @@
         if(findDuplicate(r.title, cat, r.extra && r.extra.refLink, null, r.altTitles)){ skipped.push(r.title); continue; }
         searchStatusEl.textContent = 'Adicionando ' + (k + 1) + '/' + chosen.length + ': ' + r.title + '…';
         var enriched = r;
-        try{ enriched = await enrichResult(cat, r); }catch(err){ enriched = r; }
+        try{ if(!r._enriched) enriched = await enrichResult(cat, r); }catch(err){ enriched = r; }
         var c = chosen[k];
         var item = buildItemFromResult(cat, enriched, c.status, saga);
         if(c.rating) item.rating = parseFloat(c.rating);
@@ -4553,6 +4743,8 @@
         item.startedAt = c.start;
         item.finishedAt = c.end;
         item.notes = c.notes;
+        var money = parseMoney(c.price);
+        if(money.val !== '') item.price = fmtMoney(money.cur || (storeCountry() === 'DE' ? '€' : 'R$'), money.val);
         if(c.platform){ item.platform = c.platform; item.platformAuto = false; }
         if(c.start || c.end){
           item.runs = [{ start: c.start, end: c.end, outcome: c.status === 'concluido' ? 'terminei' : (c.status === 'abandonado' ? 'dropei' : ''), amount: item.progressCurrent || null, note: '' }];
@@ -4594,7 +4786,37 @@
     }
   }
 
+  // cada fonte entrega uma página por vez; "Carregar mais" pede a próxima sem perder o que foi marcado
+  var searchPage = 1, sourceQuery = '', sourceTotal = 0, loadedPage = 1;
+  function noteSource(q, total){ sourceQuery = q; if(total) sourceTotal = total; }
+  function resultKey(r){ return [r.source || '', r.id || r.workKey || r.gId || '', r.title].join('|'); }
+  function addLoadMore(){
+    var n = searchState.results.length;
+    searchResultsEl.insertAdjacentHTML('beforeend', '<button type="button" class="load-more">Carregar mais' + (sourceTotal > n ? ' (mostrando ' + n + ' de ' + sourceTotal + ')' : '') + '</button>');
+  }
+  function loadMore(btn){
+    var cat = searchState.cat, old = searchState.results, checked = checkedIdxs();
+    var fn = { serie: searchSerieUnified, filme: searchFilme, livro: searchOpenLibrary, hq: searchHQ, manga: searchManga, anime: searchAnime, jogo: searchJogo }[cat];
+    btn.disabled = true; btn.textContent = 'Carregando…';
+    searchPage = loadedPage + 1;
+    fn(sourceQuery || document.getElementById('searchQuery').value.trim()).then(function(more){
+      searchPage = 1;
+      if(searchState.results !== old) return; // outra busca começou
+      var seen = {};
+      old.forEach(function(r){ seen[resultKey(r)] = 1; });
+      var fresh = more.filter(function(r){ var k = resultKey(r); if(seen[k]) return false; seen[k] = 1; return true; });
+      if(!fresh.length){ btn.textContent = 'Essa fonte não tem mais resultados (' + old.length + ' carregados)'; return; }
+      loadedPage++;
+      renderSearchResults(cat, old.concat(fresh), (old.length + fresh.length) + ' resultado(s)', '', false);
+      var boxes = searchResultsEl.querySelectorAll('.sri-check');
+      checked.forEach(function(i){ boxes[i].checked = true; });
+      updateMultiBar();
+      addLoadMore();
+    }).catch(function(){ searchPage = 1; btn.disabled = false; btn.textContent = 'Não carregou. Tentar de novo'; });
+  }
+
   function runSearch(){
+    searchPage = 1; loadedPage = 1; sourceQuery = ''; sourceTotal = 0;
     var cat = document.getElementById('searchCategory').value;
     var query = document.getElementById('searchQuery').value.trim();
 
@@ -4616,6 +4838,7 @@
         return;
       }
       renderSearchResults(cat, results, results.length + ' resultado(s) — clique pra preencher o formulário, ou marque várias caixinhas pra adicionar de uma vez:', '', false);
+      addLoadMore();
     }).catch(function(err){
       searchStatusEl.textContent = 'Não foi possível buscar agora (' + (err && err.message ? err.message : 'erro de rede') + '). Preencha manualmente.';
     });
@@ -4883,9 +5106,9 @@
   }
 
   function fetchTMDB(query, key, lang){
-    return fetch('https://api.themoviedb.org/3/search/movie?api_key=' + encodeURIComponent(key) + '&query=' + encodeURIComponent(query) + '&language=' + (lang || 'en-US') + '&include_adult=false')
+    return fetch('https://api.themoviedb.org/3/search/movie?api_key=' + encodeURIComponent(key) + '&query=' + encodeURIComponent(query) + '&language=' + (lang || 'en-US') + '&include_adult=false&page=' + searchPage)
       .then(function(res){ if(!res.ok) throw new Error('falha na busca TMDB'); return res.json(); })
-      .then(function(data){ return (data.results || []).map(tmdbMovieResult); });
+      .then(function(data){ noteSource(query, data.total_results); return (data.results || []).map(tmdbMovieResult); });
   }
 
   // Se o que você digitou não aparece no título em inglês (achou por título original/traduzido),
@@ -4993,9 +5216,9 @@
   }
 
   function fetchTMDBTv(query, key, lang){
-    return fetch('https://api.themoviedb.org/3/search/tv?api_key=' + encodeURIComponent(key) + '&query=' + encodeURIComponent(query) + '&language=' + (lang || 'en-US') + '&include_adult=false')
+    return fetch('https://api.themoviedb.org/3/search/tv?api_key=' + encodeURIComponent(key) + '&query=' + encodeURIComponent(query) + '&language=' + (lang || 'en-US') + '&include_adult=false&page=' + searchPage)
       .then(function(res){ if(!res.ok) throw new Error('falha na busca TMDB'); return res.json(); })
-      .then(function(data){ return (data.results || []).map(tmdbTvResult); });
+      .then(function(data){ noteSource(query, data.total_results); return (data.results || []).map(tmdbTvResult); });
   }
 
   // ---- HQs: Open Library (assunto quadrinhos) + Google Books (cobre bem edições brasileiras) ----
@@ -5022,7 +5245,7 @@
   }
 
   function fetchGoogleComics(query){
-    return rjson('https://www.googleapis.com/books/v1/volumes?maxResults=15&printType=books&q=' + encodeURIComponent(query) + '+subject:comics')
+    return rjson('https://www.googleapis.com/books/v1/volumes?maxResults=15&startIndex=' + (searchPage - 1) * 15 + '&printType=books&q=' + encodeURIComponent(query) + '+subject:comics')
       .then(function(d){ return ((d && d.items) || []).map(googleVolumeResult).filter(Boolean); });
   }
 
@@ -5053,7 +5276,8 @@
   var OL_COMICS_FILTER = ' AND (subject:comics OR subject:"graphic novels" OR subject:"comic books")';
 
   function fetchOpenLibrary(query, comicsOnly){
-    var base = 'https://openlibrary.org/search.json?q=' + encodeURIComponent(query + (comicsOnly ? OL_COMICS_FILTER : '')) + '&limit=12';
+    var base = 'https://openlibrary.org/search.json?q=' + encodeURIComponent(query + (comicsOnly ? OL_COMICS_FILTER : '')) + '&limit=12&page=' + searchPage;
+    var asked = query;
     function get(url){
       return fetch(url).then(function(res){ if(!res.ok) throw new Error('falha na busca'); return res.json(); });
     }
@@ -5078,7 +5302,7 @@
     // inglês primeiro; depois o que casou em qualquer outro idioma (ex: "Der Kleine Prinz")
     return Promise.all([
       get(base + '&language=eng').then(map).catch(function(){ return []; }),
-      get(base).then(map)
+      get(base).then(function(d){ if((d.docs || []).length) noteSource(asked, d.numFound); return map(d); })
     ]).then(function(lists){
       var seen = {}, out = [];
       lists[0].concat(lists[1]).forEach(function(r){
@@ -5182,7 +5406,7 @@
   }
 
   function fetchAniList(query, type){
-    var gql = 'query($search:String){ Page(perPage:12){ media(search:$search, type:' + type + ', sort:SEARCH_MATCH, isAdult:false){ ' + ANILIST_FIELDS + ' } } }';
+    var gql = 'query($search:String){ Page(page:' + searchPage + ', perPage:12){ media(search:$search, type:' + type + ', sort:SEARCH_MATCH, isAdult:false){ ' + ANILIST_FIELDS + ' } } }';
     return fetch('https://graphql.anilist.co', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -5191,6 +5415,7 @@
       .then(function(res){ if(!res.ok) throw httpError(res, 'falha na busca AniList'); return res.json(); })
       .then(function(data){
         var list = (data.data && data.data.Page && data.data.Page.media) || [];
+        if(list.length) noteSource(query);
         return list.map(function(m){ return mapAniListMedia(m, type, query); });
       });
   }
@@ -5259,9 +5484,9 @@
   }
 
   function fetchRawg(query, key){
-    return fetch('https://api.rawg.io/api/games?key=' + encodeURIComponent(key) + '&search=' + encodeURIComponent(query) + '&page_size=12')
+    return fetch('https://api.rawg.io/api/games?key=' + encodeURIComponent(key) + '&search=' + encodeURIComponent(query) + '&page_size=12&page=' + searchPage)
       .then(function(res){ if(!res.ok) throw new Error('falha na busca RAWG'); return res.json(); })
-      .then(function(data){ return (data.results || []).map(rawgResult); });
+      .then(function(data){ noteSource(query, data.count); return (data.results || []).map(rawgResult); });
   }
 
   function searchCheapShark(query){
@@ -5434,7 +5659,7 @@
     var runs = ensureRuns(item);
     var last = runs[runs.length - 1];
     document.getElementById('finishDateWrap').hidden = false;
-    document.getElementById('finishDate').value = fullDate(last && last.end) || todayISO();
+    document.getElementById('finishDate').value = fmtPartial((last && last.end) || todayISO());
     modalFinish.hidden = false;
   }
   function closeFinishModal(){ modalFinish.hidden = true; }
@@ -5457,7 +5682,8 @@
     } else if(document.getElementById('finishFlag').checked && !document.getElementById('finishDateWrap').hidden){
       var runs = ensureRuns(item);
       var last = runs[runs.length - 1];
-      var when = document.getElementById('finishDate').value;
+      var when = parsePartial(document.getElementById('finishDate').value);
+      if(when === null){ alert('Data inválida. Use 2019, 03/2019 ou 02/03/2019.'); return; }
       if(when && last && last.outcome === 'terminei'){ last.end = when; syncFirst(item); }
     }
     saveConsumo(consumoItems);
