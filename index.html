@@ -1130,6 +1130,7 @@
   }
   .st-tile[data-tip]{ cursor: pointer; }
   .load-more{ display: block; width: 100%; margin: 8px 0; padding: 8px; cursor: pointer; background: #fbf6e8; border: 1px dashed var(--parchment-shadow); border-radius: 4px; font-family: 'Cinzel', serif; font-size: 12px; color: var(--ink-soft); }
+  .search-mode{ width: 100%; margin-bottom: 8px; font-size: 14px; }
 </style>
 </head>
 <body>
@@ -1271,6 +1272,10 @@
 
     <div id="mtab-search" class="active">
       <button type="button" class="link-btn" data-go="manual">Preencher manualmente →</button>
+      <select id="searchMode" class="search-mode">
+        <option value="titulo">Buscar por título</option>
+        <option value="criador">Buscar por estúdio ou pessoa</option>
+      </select>
       <div class="search-row">
         <select id="searchCategory">
           <option value="serie">Séries</option>
@@ -1481,6 +1486,11 @@
         </div>
       </div>
       <details class="hint"><summary title="Explicação">ⓘ</summary>Se a data ainda for futura, a obra ganha um countdown e entra no aviso da Wishlist.</details>
+
+      <div>
+        <label style="display:block;">Criador (diretor, estúdio, autor)</label>
+        <input type="text" id="fCreators" placeholder="preenchido pela busca">
+      </div>
 
       <div>
         <label>Link de referência (opcional)</label>
@@ -1845,6 +1855,7 @@
       rewatch_count: item.rewatchCount || 0,
       release_status: item.releaseStatus || null,
       saga: item.saga || null,
+      creators: item.creators || null,
       platform: item.platform || null,
       platform_auto: item.platformAuto !== false,
       price: item.price || null,
@@ -1888,6 +1899,7 @@
       rewatchCount: row.rewatch_count || 0,
       releaseStatus: row.release_status || null,
       saga: row.saga || '',
+      creators: row.creators || ((row.category === 'livro' || row.category === 'hq') ? (String(row.title).split(' — ')[1] || '') : ''),
       aliases: row.aliases ? row.aliases.split(/\s*\|\s*/).filter(Boolean) : [],
       platform: row.platform || (row.category === 'jogo' ? 'PC (Steam)' : ''),
       platformAuto: row.platform ? row.platform_auto !== false : true,
@@ -1959,10 +1971,10 @@
   function saveConsumo(list){
     if(!currentCode || !list.length) return;
     supabase.from(OBRAS_TABLE).upsert(list.map(obraToRow), { onConflict: 'id' }).then(function(res){
-      if(res.error && /started_at|finished_at|saga|aliases|price|store_url|hltb_|low_|runs|platform/.test(res.error.message || '')){
+      if(res.error && /started_at|finished_at|saga|aliases|price|store_url|hltb_|low_|runs|platform|creators/.test(res.error.message || '')){
         // colunas novas ainda não criadas no Supabase: salva sem as datas pra não perder o resto
         showSyncError('Datas, saga e outros nomes ainda não estão sendo salvos no servidor — rode os SQLs supabase_datas.sql, supabase_saga_aliases.sql e supabase_preco_horas.sql no Supabase.');
-        supabase.from(OBRAS_TABLE).upsert(list.map(function(i){ var r = obraToRow(i); delete r.started_at; delete r.finished_at; delete r.saga; delete r.aliases; delete r.price; delete r.low_price; delete r.runs; delete r.platform; delete r.platform_auto; delete r.low_ref; delete r.store_url; delete r.hltb_main; delete r.hltb_extra; delete r.hltb_mode; return r; }), { onConflict: 'id' }).then(function(r2){
+        supabase.from(OBRAS_TABLE).upsert(list.map(function(i){ var r = obraToRow(i); delete r.started_at; delete r.finished_at; delete r.saga; delete r.aliases; delete r.price; delete r.low_price; delete r.runs; delete r.platform; delete r.creators; delete r.platform_auto; delete r.low_ref; delete r.store_url; delete r.hltb_main; delete r.hltb_extra; delete r.hltb_mode; return r; }), { onConflict: 'id' }).then(function(r2){
           if(r2.error) console.error('erro ao salvar obras', r2.error);
         });
         return;
@@ -2688,7 +2700,7 @@
 
     var filtered = consumoItems.filter(function(item){
       var okCat = !currentCats.length || currentCats.indexOf(item.category) !== -1;
-      var okSearch = !currentSearch || stripAccents([item.title, item.saga, item.platform].concat(item.aliases || []).join(' ').toLowerCase()).indexOf(stripAccents(currentSearch)) !== -1;
+      var okSearch = !currentSearch || stripAccents([item.title, item.saga, item.platform, item.creators].concat(item.aliases || []).join(' ').toLowerCase()).indexOf(stripAccents(currentSearch)) !== -1;
       var okGenre = !currentGenre || (currentGenre === '__rewatch__' ? !!item.rewatching : (item.genres || []).indexOf(currentGenre) !== -1);
       var okSaga = !currentSaga || item.saga === currentSaga;
       return okCat && okSearch && okGenre && okSaga;
@@ -3253,6 +3265,7 @@
     document.getElementById('fYear').value = '';
     document.getElementById('fRefLink').value = '';
     document.getElementById('fSinopse').value = '';
+    document.getElementById('fCreators').value = '';
     document.getElementById('fReleaseDate').value = '';
     document.getElementById('fChaptersTotal').value = '';
     document.getElementById('fChaptersCurrent').value = '';
@@ -3306,6 +3319,7 @@
       document.getElementById('fYear').value = item.year || '';
       document.getElementById('fRefLink').value = item.refLink || '';
       document.getElementById('fSinopse').value = item.sinopse || '';
+      document.getElementById('fCreators').value = item.creators || '';
       document.getElementById('fReleaseDate').value = item.releaseDate || '';
       document.getElementById('fProgressCurrent').value = item.progressCurrent || 0;
       document.getElementById('fProgressTotal').value = item.progressTotal || '';
@@ -3764,7 +3778,7 @@
     function z(v){ return v == null ? '' : v; }
     return {
       'ID': item.id, 'Título': item.title, 'Tipo': (CATEGORIES[item.category] || CATEGORIES.outro).label, 'Falta': miss.join(', '),
-      'Status': STATUS_LABELS[item.status], 'Saga': item.saga || '', 'Plataforma': item.platform || '', 'Nota (0-5)': item.rating || '',
+      'Status': STATUS_LABELS[item.status], 'Saga': item.saga || '', 'Criador': item.creators || '', 'Plataforma': item.platform || '', 'Nota (0-5)': item.rating || '',
       'Começo ano': n(a[0]), 'Começo mês': n(a[1]), 'Começo dia': n(a[2]), 'Fim ano': n(b[0]), 'Fim mês': n(b[1]), 'Fim dia': n(b[2]),
       'Progresso': item.progressCurrent || '', 'Total': game ? '' : z(item.progressTotal),
       'Horas história': z(item.hltbMain), 'Horas +extras': z(item.hltbExtra),
@@ -3818,6 +3832,7 @@
     }
     if('Título' in changed) item.title = changed['Título'];
     if('Saga' in changed) item.saga = changed.Saga;
+    if('Criador' in changed) item.creators = changed.Criador;
     if('Plataforma' in changed){ item.platform = changed.Plataforma; item.platformAuto = false; }
     if('Anotações' in changed) item.notes = changed['Anotações'];
     if(rating != null) item.rating = Math.round(rating * 2) / 2;
@@ -4060,6 +4075,7 @@
       if(dup && !confirm('"' + dup.title + '" já está no seu acervo (' + STATUS_LABELS[dup.status] + '). Adicionar mesmo assim?')) return;
     }
     var sinopse = document.getElementById('fSinopse').value.trim();
+    var creators = document.getElementById('fCreators').value.trim();
     var releaseDate = document.getElementById('fReleaseDate').value || null;
     var notes = document.getElementById('fNotes').value.trim();
     var rating = parseFloat(fStars.getAttribute('data-value')) || 0;
@@ -4133,6 +4149,7 @@
         item.year = year;
         item.refLink = refLink;
         item.sinopse = sinopse;
+        item.creators = creators;
         item.releaseDate = releaseDate;
         item.notes = notes;
         item.rating = rating;
@@ -4174,6 +4191,7 @@
         year: year,
         refLink: refLink,
         sinopse: sinopse,
+        creators: creators,
         releaseDate: releaseDate,
         notes: notes,
         rating: rating,
@@ -4522,6 +4540,7 @@
 
   searchResultsEl.addEventListener('click', function(e){
     if(e.target.classList.contains('sri-check')){ updateMultiBar(); return; }
+    if(e.target.classList.contains('load-all')){ loadAll(); return; }
     if(e.target.classList.contains('load-more')){ loadMore(e.target); return; }
     var sb = e.target.closest('.sri-saga');
     if(sb){ e.stopPropagation(); loadSaga(parseInt(sb.getAttribute('data-idx'), 10)); return; }
@@ -4581,6 +4600,7 @@
       platform: ex.platform || (cat === 'jogo' ? 'PC (Steam)' : ''),
       platformAuto: true,
       sinopse: ex.sinopse || '',
+      creators: ex.creators || '',
       releaseDate: ex.releaseDate || null,
       notes: '',
       rating: 0,
@@ -4792,14 +4812,84 @@
   function resultKey(r){ return [r.source || '', r.id || r.workKey || r.gId || '', r.title].join('|'); }
   function addLoadMore(){
     var n = searchState.results.length;
-    searchResultsEl.insertAdjacentHTML('beforeend', '<button type="button" class="load-more">Carregar mais' + (sourceTotal > n ? ' (mostrando ' + n + ' de ' + sourceTotal + ')' : '') + '</button>');
+    searchResultsEl.insertAdjacentHTML('beforeend', '<button type="button" class="load-more">Carregar mais' + (sourceTotal > n ? ' (mostrando ' + n + ' de ' + sourceTotal + ')' : '') + '</button>' + (byCreator() ? '<button type="button" class="load-more load-all">Carregar tudo</button>' : ''));
+  }
+  // ----- catálogo de um estúdio, diretor, desenvolvedora ou autor -----
+  var creatorName = '';
+  function byCreator(){ return document.getElementById('searchMode').value === 'criador'; }
+  async function searchByCreator(cat, q){
+    var enc = encodeURIComponent(q);
+    creatorName = q;
+    if(cat === 'filme' || cat === 'serie'){
+      var key = getTmdbKey();
+      if(!key) throw new Error('precisa da chave TMDB');
+      var tv = cat === 'serie', kind = tv ? 'tv' : 'movie', map = tv ? tmdbTvResult : tmdbMovieResult;
+      var api = 'https://api.themoviedb.org/3/', auth = 'api_key=' + encodeURIComponent(key);
+      var found = await Promise.all([rjson(api + 'search/company?' + auth + '&query=' + enc), rjson(api + 'search/person?' + auth + '&query=' + enc)]);
+      var company = (found[0].results || []).filter(function(c){ return normTitle(c.name) === normTitle(q); })[0], person = (found[1].results || [])[0];
+      if(!company && !(person && normTitle(person.name).indexOf(normTitle(q)) !== -1)) company = (found[0].results || [])[0];
+      if(company){
+        creatorName = company.name;
+        var d = await rjson(api + 'discover/' + kind + '?' + auth + '&with_companies=' + company.id + '&sort_by=popularity.desc&language=en-US&page=' + searchPage);
+        sourceTotal = d.total_results || 0;
+        return (d.results || []).map(map);
+      }
+      if(!person || searchPage > 1) return [];
+      creatorName = person.name;
+      var cr = await rjson(api + 'person/' + person.id + '/' + kind + '_credits?' + auth + '&language=en-US'), seen = {};
+      return (cr.crew || []).filter(function(c){
+        if(seen[c.id] || !(c.job === 'Director' || (tv && (c.job === 'Creator' || c.department === 'Writing')))) return false;
+        seen[c.id] = 1; return true;
+      }).sort(function(a, b){ return (b.popularity || 0) - (a.popularity || 0); }).map(map);
+    }
+    if(cat === 'anime' || cat === 'manga'){
+      var type = cat === 'anime' ? 'ANIME' : 'MANGA';
+      var ask = async function(query){
+        var res = await fetch('https://graphql.anilist.co', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ query: query, variables: { s: q } }) });
+        if(res.status === 404) return null;
+        if(!res.ok) throw httpError(res, 'falha na busca AniList');
+        return (await res.json()).data;
+      };
+      var page = '(page:' + searchPage + ', perPage:25, sort:POPULARITY_DESC';
+      var list = null;
+      if(type === 'ANIME'){
+        var st = await ask('query($s:String){ Studio(search:$s){ name media' + page + ', isMain:true){ nodes{ ' + ANILIST_FIELDS + ' } } } }');
+        if(st && st.Studio){ creatorName = st.Studio.name; list = st.Studio.media.nodes; }
+      }
+      if(!list){
+        var sf = await ask('query($s:String){ Staff(search:$s){ name{ full } staffMedia' + page + ', type:' + type + '){ nodes{ ' + ANILIST_FIELDS + ' } } } }');
+        if(sf && sf.Staff){ creatorName = sf.Staff.name.full; list = sf.Staff.staffMedia.nodes; }
+      }
+      return (list || []).map(function(m){ return mapAniListMedia(m, type); });
+    }
+    if(cat === 'jogo'){
+      var rk = getRawgKey();
+      if(!rk) throw new Error('precisa da chave RAWG');
+      var devs = await rjson('https://api.rawg.io/api/developers?key=' + encodeURIComponent(rk) + '&search=' + enc);
+      var dev = (devs.results || []).filter(function(x){ return normTitle(x.name) === normTitle(q); })[0] || (devs.results || [])[0];
+      if(!dev) return [];
+      creatorName = dev.name;
+      var g = await rjson('https://api.rawg.io/api/games?key=' + encodeURIComponent(rk) + '&developers=' + dev.id + '&ordering=-added&page_size=20&page=' + searchPage);
+      sourceTotal = g.count || 0;
+      return (g.results || []).map(rawgResult);
+    }
+    if(cat === 'livro' || cat === 'hq') return fetchOpenLibrary('author:"' + q.replace(/"/g, '') + '"', cat === 'hq');
+    return [];
+  }
+
+  async function loadAll(){
+    for(var i = 0; i < 10; i++){
+      var more = searchResultsEl.querySelector('.load-more');
+      if(!more || !(await loadMore(more))) return;
+    }
   }
   function loadMore(btn){
     var cat = searchState.cat, old = searchState.results, checked = checkedIdxs();
-    var fn = { serie: searchSerieUnified, filme: searchFilme, livro: searchOpenLibrary, hq: searchHQ, manga: searchManga, anime: searchAnime, jogo: searchJogo }[cat];
+    var fn = byCreator() ? function(q){ return searchByCreator(cat, q); } : { serie: searchSerieUnified, filme: searchFilme, livro: searchOpenLibrary, hq: searchHQ, manga: searchManga, anime: searchAnime, jogo: searchJogo }[cat];
+    var again = byCreator() ? document.getElementById('searchQuery').value.trim() : (sourceQuery || document.getElementById('searchQuery').value.trim());
     btn.disabled = true; btn.textContent = 'Carregando…';
     searchPage = loadedPage + 1;
-    fn(sourceQuery || document.getElementById('searchQuery').value.trim()).then(function(more){
+    return fn(again).then(function(more){
       searchPage = 1;
       if(searchState.results !== old) return; // outra busca começou
       var seen = {};
@@ -4812,6 +4902,7 @@
       checked.forEach(function(i){ boxes[i].checked = true; });
       updateMultiBar();
       addLoadMore();
+      return true;
     }).catch(function(){ searchPage = 1; btn.disabled = false; btn.textContent = 'Não carregou. Tentar de novo'; });
   }
 
@@ -4832,12 +4923,13 @@
     var searchFn = { serie: searchSerieUnified, filme: searchFilme, livro: searchOpenLibrary, hq: searchHQ, manga: searchManga, anime: searchAnime, jogo: searchJogo }[cat];
     if(!searchFn){ searchStatusEl.textContent = 'Categoria sem busca automática — preencha na aba "manualmente".'; return; }
 
+    if(byCreator()) searchFn = function(q){ return searchByCreator(cat, q); };
     searchFn(query).then(function(results){
       if(!results.length){
         searchStatusEl.textContent = 'Nada encontrado (já tentei o termo original, sem acentos e traduzido). Tente o título original/em inglês, confira a categoria ou preencha manualmente.';
         return;
       }
-      renderSearchResults(cat, results, results.length + ' resultado(s) — clique pra preencher o formulário, ou marque várias caixinhas pra adicionar de uma vez:', '', false);
+      renderSearchResults(cat, results, (byCreator() ? creatorName + ': ' : '') + results.length + ' resultado(s) — clique pra preencher o formulário, ou marque várias caixinhas pra adicionar de uma vez:', '', false);
       addLoadMore();
     }).catch(function(err){
       searchStatusEl.textContent = 'Não foi possível buscar agora (' + (err && err.message ? err.message : 'erro de rede') + '). Preencha manualmente.';
@@ -4858,6 +4950,7 @@
     document.getElementById('fYear').value = extra.year || '';
     document.getElementById('fRefLink').value = extra.refLink || '';
     document.getElementById('fSinopse').value = extra.sinopse || '';
+    document.getElementById('fCreators').value = extra.creators || '';
     document.getElementById('fReleaseDate').value = extra.releaseDate || '';
     if(extra.total){
       document.getElementById('fProgressTotal').value = extra.total;
@@ -4992,6 +5085,7 @@
         if(th) r.cover = th.replace(/^http:/, 'https:');
       }
     }
+    if(author) extra.creators = author;
     r.extra = extra;
     return r;
   }
@@ -5234,6 +5328,7 @@
       cover: thumb ? thumb.replace(/^http:/, 'https:') : '',
       subtitle: [year, i.pageCount ? i.pageCount + ' pág.' : null, (i.language && i.language !== 'en') ? 'idioma: ' + i.language.toUpperCase() : null].filter(Boolean).join(' · '),
       extra: {
+        creators: author,
         total: i.pageCount || null,
         communityRating: i.averageRating ? Math.round(i.averageRating * 2 * 10) / 10 : null,
         year: year ? parseInt(year, 10) : null,
@@ -5336,7 +5431,7 @@
     return { date: '', note: '' };
   }
 
-  var ANILIST_FIELDS = 'id idMal externalLinks{ site type } title{ romaji english native } synonyms coverImage{ large } chapters volumes episodes nextAiringEpisode{ episode } duration averageScore startDate{ year month day } status genres description(asHtml:false)';
+  var ANILIST_FIELDS = 'id idMal externalLinks{ site type } title{ romaji english native } studios(isMain:true){ nodes{ name } } synonyms coverImage{ large } chapters volumes episodes nextAiringEpisode{ episode } duration averageScore startDate{ year month day } status genres description(asHtml:false)';
 
   // Nome mostrado: inglês (mais "pop"), a não ser que você tenha buscado pelo nome romanizado
   // (ex: "Shingeki no Kyojin"). Os demais nomes viram "também:" e aliases.
@@ -5378,7 +5473,7 @@
         sortKey: aniSortKey(m.startDate),
         cover: cover,
         subtitle: [year, m.chapters ? m.chapters + ' caps.' : 'em andamento'].filter(Boolean).join(' · '),
-        extra: { platform: aniStreaming(m), genres: normGenres(m.genres), total: m.chapters || null, volumesTotal: m.volumes || null, communityRating: rating, releaseStatus: releaseStatus, year: year || null, refLink: refLink, sinopse: sinopse, releaseDate: start.date, note: start.note }
+        extra: { creators: aniCreators(m, type), platform: aniStreaming(m), genres: normGenres(m.genres), total: m.chapters || null, volumesTotal: m.volumes || null, communityRating: rating, releaseStatus: releaseStatus, year: year || null, refLink: refLink, sinopse: sinopse, releaseDate: start.date, note: start.note }
       };
     }
     return {
@@ -5390,6 +5485,7 @@
       cover: cover,
       subtitle: [year, animeTotal ? animeTotal + ' eps.' : 'em andamento'].filter(Boolean).join(' · '),
       extra: {
+        creators: aniCreators(m, type),
         platform: aniStreaming(m),
         genres: normGenres(m.genres),
         total: animeTotal,
@@ -5478,6 +5574,14 @@
     var r = all && all[storeCountry()];
     if(!r) return '';
     return uniqueNames([].concat(r.flatrate || [], r.free || [], r.ads || []).map(function(p){ return String(p.provider_name || '').replace(/\s+(Standard\s+)?with Ads$/i, ''); }), 3);
+  }
+  function tmdbCreators(d){
+    var people = (d.created_by || []).concat(((d.credits && d.credits.crew) || []).filter(function(c){ return c.job === 'Director' && !d.created_by; }));
+    return uniqueNames(people.map(function(p){ return p.name; }).slice(0, 2).concat((d.production_companies || []).slice(0, 1).map(function(c){ return c.name; })), 3);
+  }
+  function aniCreators(m, type){
+    if(type === 'ANIME') return uniqueNames(((m.studios && m.studios.nodes) || []).map(function(n){ return n.name; }), 2);
+    return uniqueNames(((m.staff && m.staff.edges) || []).filter(function(e){ return /story|art/i.test(e.role); }).map(function(e){ return e.node.name.full; }), 2);
   }
   function aniStreaming(m){
     return uniqueNames((m.externalLinks || []).filter(function(l){ return l.type === 'STREAMING'; }).map(function(l){ return l.site; }), 3);
@@ -5602,6 +5706,9 @@
 
   // linha discreta: Categoria · ano · nota · quantidade
   function synopsisMetaText(item){
+    return [item.creators, synopsisBaseMeta(item)].filter(Boolean).join(' · ');
+  }
+  function synopsisBaseMeta(item){
     var cat = CATEGORIES[item.category] || CATEGORIES.outro;
     var parts = [cat.label];
     if(item.year) parts.push(item.year);
@@ -5858,7 +5965,7 @@
 
   async function tmdbMovieById(id, key){
     await paceKind('tmdb');
-    var d = await rjson('https://api.themoviedb.org/3/movie/' + id + '?api_key=' + encodeURIComponent(key) + '&language=en-US&append_to_response=translations,watch/providers');
+    var d = await rjson('https://api.themoviedb.org/3/movie/' + id + '?api_key=' + encodeURIComponent(key) + '&language=en-US&append_to_response=translations,watch/providers,credits');
     var pick = tmdbPick(d, 'movie');
     var saga = await tmdbSagaName(d, key);
     return {
@@ -5875,6 +5982,7 @@
         saga: saga,
         ptTitles: pick.ptTitles,
         platform: tmdbProviders(d),
+        creators: tmdbCreators(d),
         watchChecked: !!d['watch/providers'],
         sinopse: pick.overview
       }
@@ -5883,7 +5991,7 @@
 
   async function tmdbTvById(id, key){
     await paceKind('tmdb');
-    var d = await rjson('https://api.themoviedb.org/3/tv/' + id + '?api_key=' + encodeURIComponent(key) + '&language=en-US&append_to_response=translations,watch/providers');
+    var d = await rjson('https://api.themoviedb.org/3/tv/' + id + '?api_key=' + encodeURIComponent(key) + '&language=en-US&append_to_response=translations,watch/providers,credits');
     var pick = tmdbPick(d, 'tv');
     return {
       title: pick.title,
@@ -5900,6 +6008,7 @@
         releaseDate: d.first_air_date || '',
         ptTitles: pick.ptTitles,
         platform: tmdbProviders(d),
+        creators: tmdbCreators(d),
         watchChecked: !!d['watch/providers'],
         sinopse: pick.overview
       }
@@ -5941,6 +6050,7 @@
         genres: normGenres((g.genres || []).map(function(x){ return x.name; })),
         releaseDate: g.released || '',
         platform: rawgPlatform(g),
+        creators: uniqueNames((g.developers || []).map(function(x){ return x.name; }), 2),
         sinopse: g.description_raw || ''
       }
     };
@@ -5956,7 +6066,7 @@
 
   async function anilistById(id, type){
     await paceKind('anilist');
-    var gql = 'query($id:Int){ Media(id:$id, type:' + type + '){ ' + ANILIST_FIELDS + ' } }';
+    var gql = 'query($id:Int){ Media(id:$id, type:' + type + '){ ' + ANILIST_FIELDS + ' staff(perPage:4, sort:RELEVANCE){ edges{ role node{ name{ full } } } } } }';
     var data = await rjson('https://graphql.anilist.co', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -6176,6 +6286,7 @@
       if(ex.platform && ex.platform !== item.platform){ item.platform = ex.platform; item.platformAuto = true; changes.push('onde: ' + ex.platform); }
       else if(!ex.platform && ex.watchChecked && item.platform){ changes.push('saiu do streaming (' + item.platform + ')'); item.platform = ''; }
     }
+    if(!item.creators && ex.creators){ item.creators = ex.creators; changes.push('criador'); }
     if(!item.saga && ex.saga){ item.saga = ex.saga; changes.push('saga ' + ex.saga); }
     else if(!item.saga && (item.category === 'anime' || item.category === 'manga')){
       var sg = suggestSagaName(item.title, item.category);
